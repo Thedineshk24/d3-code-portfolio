@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Terminal } from "lucide-react";
+import { ArrowRight, Terminal } from "lucide-react";
 
 const BOOT_STORAGE_KEY = "dk-cli-boot-seen";
 
@@ -78,18 +78,13 @@ export function CliBootOverlay({ replayTrigger = 0 }: CliBootOverlayProps) {
       } else {
         window.clearInterval(interval);
       }
-    }, 450);
-
-    const autoCloseTimer = window.setTimeout(() => {
-      dismiss();
-    }, 2400);
+    }, 420);
 
     return () => {
       window.clearTimeout(startTimer);
       window.clearInterval(interval);
-      window.clearTimeout(autoCloseTimer);
     };
-  }, [dismiss, replayTrigger]);
+  }, [replayTrigger]);
 
   useEffect(() => {
     if (!visible) {
@@ -120,56 +115,60 @@ export function CliBootOverlay({ replayTrigger = 0 }: CliBootOverlayProps) {
       aria-label="Portfolio CLI Boot Sequence"
       data-testid="cli-boot-overlay"
       onClick={dismiss}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg)]/96 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex cursor-pointer flex-col justify-between overflow-y-auto bg-[var(--bg)] p-5 text-[var(--text)] sm:p-10"
     >
-      <div
-        onClick={(event) => event.stopPropagation()}
-        className="modal-dialog w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-2.5">
-          <div className="flex items-center gap-2 font-mono text-xs text-[var(--text)]">
-            <Terminal className="size-3.5 text-[var(--accent)]" aria-hidden="true" />
-            <span>dinesh@d3-code — zsh --mind</span>
-          </div>
-          <button
-            type="button"
-            onClick={dismiss}
-            data-testid="cli-boot-skip"
-            className="tactile-press rounded border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[10px] text-[var(--accent-cyan)] hover:border-[var(--border-strong)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-cyan)]"
-          >
-            Enter Portfolio [Esc]
-          </button>
+      <div className="mx-auto flex w-full max-w-4xl items-center justify-between border-b border-[var(--border)] pb-4">
+        <div className="flex items-center gap-2 font-mono text-xs text-[var(--text)] sm:text-sm">
+          <Terminal className="size-4 text-[var(--accent)]" aria-hidden="true" />
+          <span>dinesh@d3-code — zsh --mind</span>
         </div>
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            dismiss();
+          }}
+          data-testid="cli-boot-skip"
+          className="tactile-press inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--accent-cyan)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-cyan)]"
+        >
+          <span>Enter Portfolio</span>
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </button>
+      </div>
 
-        <div className="space-y-4 p-4 sm:p-5">
-          <div className="font-mono text-xs text-[var(--text-muted)]">
-            <span className="text-[var(--signal-live)]">visitor@d3-code</span>{" "}
-            <span className="text-[var(--text-subtle)]">~ %</span>{" "}
-            <span className="text-[var(--accent-cyan)]">./boot --mind</span>
-          </div>
+      <div className="mx-auto my-auto flex w-full max-w-4xl flex-col items-start justify-center py-8">
+        <p className="font-mono text-xs text-[var(--text-muted)] sm:text-sm">
+          <span className="text-[var(--signal-live)]">visitor@d3-code</span>{" "}
+          <span className="text-[var(--text-subtle)]">~ %</span>{" "}
+          <span className="text-[var(--accent-cyan)]">./boot --mind</span>
+        </p>
 
-          <pre
-            aria-label="ASCII illustration of a thinker reflecting on computer science, philosophy, consciousness, purpose, and RSI or ASI"
-            className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-mono text-[11px] leading-snug text-[var(--accent-cyan)] sm:text-xs"
-          >
-            {ASCII_THINKER}
-          </pre>
+        <pre
+          aria-label="ASCII illustration of a thinker reflecting on computer science, philosophy, consciousness, purpose, and RSI or ASI"
+          className="mt-4 w-full overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)]/80 px-4 py-4 font-mono text-[11px] leading-snug text-[var(--accent-cyan)] sm:px-6 sm:py-6 sm:text-sm"
+        >
+          {ASCII_THINKER}
+        </pre>
 
-          <div className="space-y-1.5 font-mono text-[11px] sm:text-xs">
-            {BOOT_LINES.slice(0, stepIndex + 1).map((line) => (
-              <p
-                key={line}
-                className={
-                  line.startsWith("[ready]")
-                    ? "text-[var(--accent)]"
-                    : "text-[var(--signal-live)]"
-                }
-              >
-                {line}
-              </p>
-            ))}
-          </div>
+        <div className="mt-6 space-y-2 font-mono text-xs sm:text-sm">
+          {BOOT_LINES.slice(0, stepIndex + 1).map((line) => (
+            <p
+              key={line}
+              className={
+                line.startsWith("[ready]")
+                  ? "text-[var(--accent)]"
+                  : "text-[var(--signal-live)]"
+              }
+            >
+              {line}
+            </p>
+          ))}
         </div>
+      </div>
+
+      <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4 font-mono text-xs text-[var(--text-subtle)]">
+        <span>Click anywhere on screen or press Enter / Esc to continue</span>
+        <span className="text-[var(--accent-gold)]">waiting for input _</span>
       </div>
     </div>
   );
