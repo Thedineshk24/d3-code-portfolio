@@ -549,6 +549,11 @@ html[data-input="keyboard"] *::after {
   animation-duration: 0ms !important;
 }
 
+html[data-cli-boot="pending"] .portfolio-workbench-shell {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 @keyframes typewriter-caret-blink {
   0%, 49% {
     opacity: 1;

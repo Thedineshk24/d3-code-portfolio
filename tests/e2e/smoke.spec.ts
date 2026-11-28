@@ -21,6 +21,13 @@ test.describe("App shell & theme foundation", () => {
     const bootOverlay = page.getByTestId("cli-boot-overlay");
     await expect(bootOverlay).toBeVisible();
     await expect(bootOverlay).toContainText("consciousness");
+
+    await page.getByTestId("cli-boot-input").fill("whoami");
+    await page.getByTestId("cli-boot-input").press("Enter");
+    await expect(page.getByTestId("cli-boot-history")).toContainText(
+      "Dinesh Katariya",
+    );
+
     await page.getByTestId("cli-boot-skip").click();
     await expect(bootOverlay).toBeHidden();
 

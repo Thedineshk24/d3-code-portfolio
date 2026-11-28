@@ -38,9 +38,9 @@ export const metadata: Metadata = {
 const THEME_INIT_SCRIPT = `
 (function () {
   var validDark = ['synthwave84', 'obsidian', 'tokyo-night', 'dracula', 'monokai-pro'];
+  var root = document.documentElement;
   try {
     var stored = window.localStorage.getItem('dk-theme');
-    var root = document.documentElement;
     if (stored === 'light' || stored === 'daylight') {
       root.classList.remove('dark');
       root.dataset.theme = 'daylight';
@@ -52,8 +52,18 @@ const THEME_INIT_SCRIPT = `
       root.dataset.theme = 'synthwave84';
     }
   } catch (e) {
-    document.documentElement.classList.add('dark');
-    document.documentElement.dataset.theme = 'synthwave84';
+    root.classList.add('dark');
+    root.dataset.theme = 'synthwave84';
+  }
+
+  try {
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var bootSeen = window.sessionStorage.getItem('dk-cli-boot-seen') === '1';
+    if (!reduced && !bootSeen) {
+      root.dataset.cliBoot = 'pending';
+    }
+  } catch (e) {
+    root.dataset.cliBoot = 'pending';
   }
 })();
 `;
