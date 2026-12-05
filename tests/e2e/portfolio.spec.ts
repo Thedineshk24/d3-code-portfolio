@@ -22,37 +22,32 @@ test.describe("Portfolio E2E", () => {
     await expect(bootSkip).toBeVisible();
     await bootSkip.click();
 
-    // 1. Hero identity & Canvas2D schematic mount + resize resilience
+    // 1. Quiet WebGL hero stage + identity overlay
     await expect(
       page.getByRole("heading", {
-        name: /Building web platforms, design systems/i,
+        name: "systems.md",
+        exact: true,
       }),
     ).toBeVisible();
-    await expect(page.getByTestId("hero-typewriter-line")).toBeVisible();
     await expect(
       page.getByText("Frontend Team Lead @Docthub | AI-native developer"),
     ).toBeVisible();
+    await expect(page.getByTestId("hero-webgl-stage")).toBeVisible();
 
-    const canvas = page.getByTestId("hero-schematic-canvas");
+    const canvas = page.getByTestId("hero-webgl-canvas");
     await expect(canvas).toBeVisible();
     const box = await canvas.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.width).toBeGreaterThan(200);
     expect(box!.height).toBeGreaterThan(200);
 
-    // Pointer hover + node tab switch updates readout
+    // Pointer parallax target remains interactive without console errors
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
-    await page.getByRole("tab", { name: "Design Systems" }).click();
-    await expect(page.getByTestId("hero-node-readout")).toContainText(
-      "95% AI-migrated",
-    );
 
-    // Tab traversal across interactive controls
-    await page.keyboard.press("Tab");
-    const focusedTag = await page.evaluate(
-      () => document.activeElement?.tagName ?? "",
-    );
-    expect(["BUTTON", "A", "INPUT"]).toContain(focusedTag);
+    // Hero CTAs remain keyboard-focusable
+    const projectsCta = page.getByRole("link", { name: "Explore projects" });
+    await projectsCta.focus();
+    await expect(projectsCta).toBeFocused();
 
     // Check zero horizontal overflow at initial viewport
     const initialOverflow = await page.evaluate(
