@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { InputModalityObserver } from "@/components/input-modality-observer";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -85,6 +86,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen antialiased" suppressHydrationWarning>
         <InputModalityObserver />
+        <SmoothScroll />
         {children}
       </body>
     </html>

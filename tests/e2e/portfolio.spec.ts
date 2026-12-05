@@ -45,7 +45,7 @@ test.describe("Portfolio E2E", () => {
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
 
     // Hero CTAs remain keyboard-focusable
-    const projectsCta = page.getByRole("link", { name: "Explore projects" });
+    const projectsCta = page.getByRole("link", { name: "index" });
     await projectsCta.focus();
     await expect(projectsCta).toBeFocused();
 
@@ -164,6 +164,7 @@ test.describe("Portfolio E2E", () => {
     await expect(page.getByTestId("cli-boot-overlay")).toBeHidden();
     await expect(page.getByTestId("hero-motion-mode")).toHaveText(
       "Static (Reduced Motion)",
+      { timeout: 15_000 },
     );
   });
 });

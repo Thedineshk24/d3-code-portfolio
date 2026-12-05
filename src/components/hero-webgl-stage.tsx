@@ -4,11 +4,13 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
   createHeroWebGlStage,
   readHeroWebGlPalette,
+  type HeroWebGlStageHandle,
 } from "@/lib/hero-webgl-stage";
 import type { HeroSchematicNodeSpec } from "@/types/portfolio";
 
 interface HeroWebGlStageProps {
   readonly nodes: readonly HeroSchematicNodeSpec[];
+  readonly scrollProgress: number;
 }
 
 function subscribeReducedMotion(onChange: () => void): () => void {
@@ -25,9 +27,13 @@ function getReducedMotionServerSnapshot(): boolean {
   return false;
 }
 
-export function HeroWebGlStage({ nodes }: HeroWebGlStageProps) {
+export function HeroWebGlStage({
+  nodes,
+  scrollProgress,
+}: HeroWebGlStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageRef = useRef<HeroWebGlStageHandle | null>(null);
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -41,7 +47,7 @@ export function HeroWebGlStage({ nodes }: HeroWebGlStageProps) {
       return;
     }
 
-    let stage;
+    let stage: HeroWebGlStageHandle;
     try {
       stage = createHeroWebGlStage({
         canvas,
@@ -52,7 +58,9 @@ export function HeroWebGlStage({ nodes }: HeroWebGlStageProps) {
       return;
     }
 
+    stageRef.current = stage;
     stage.setReducedMotion(reducedMotion);
+    stage.setScrollProgress(scrollProgress);
 
     const syncSize = () => {
       const rect = container.getBoundingClientRect();
@@ -113,8 +121,13 @@ export function HeroWebGlStage({ nodes }: HeroWebGlStageProps) {
       container.removeEventListener("pointermove", handlePointerMove);
       container.removeEventListener("pointerleave", handlePointerLeave);
       stage.dispose();
+      stageRef.current = null;
     };
   }, [nodes, reducedMotion]);
+
+  useEffect(() => {
+    stageRef.current?.setScrollProgress(scrollProgress);
+  }, [scrollProgress]);
 
   return (
     <div
@@ -123,13 +136,11 @@ export function HeroWebGlStage({ nodes }: HeroWebGlStageProps) {
       className="absolute inset-0 overflow-hidden"
       aria-hidden="true"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_70%_40%,var(--hero-glow-b),transparent_70%),radial-gradient(50%_45%_at_20%_70%,var(--hero-glow-a),transparent_70%),var(--bg)]" />
       <canvas
         ref={canvasRef}
         data-testid="hero-webgl-canvas"
-        className="relative block h-full w-full"
+        className="block h-full w-full"
       />
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(10,8,16,0.82)_0%,rgba(10,8,16,0.55)_38%,rgba(10,8,16,0.12)_68%,transparent_100%),linear-gradient(180deg,rgba(0,0,0,0.22)_0%,transparent_30%,transparent_68%,rgba(0,0,0,0.45)_100%)]" />
       <span data-testid="hero-motion-mode" className="sr-only">
         {reducedMotion
           ? "Static (Reduced Motion)"

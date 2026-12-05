@@ -72,7 +72,17 @@ export function IdeWorkbench({
 
   return (
     <>
-      <div className="portfolio-workbench-shell min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      <HeroSection
+        owner={owner}
+        schematicNodes={schematicNodes}
+        schematicEdges={schematicEdges}
+        onOpenCommandPalette={() => setCommandPaletteOpen(true)}
+      />
+
+      <div
+        id="workbench"
+        className="portfolio-workbench-shell min-h-screen bg-[var(--bg)] text-[var(--text)]"
+      >
         <SiteHeader
           aiPanelOpen={aiPanelOpen}
           onOpenCommandPalette={() => setCommandPaletteOpen(true)}
@@ -88,11 +98,6 @@ export function IdeWorkbench({
           />
 
           <main className="min-w-0 flex-1">
-            <HeroSection
-              owner={owner}
-              schematicNodes={schematicNodes}
-              schematicEdges={schematicEdges}
-            />
             <ProjectsSection
               projects={projects}
               selectedSlug={selectedProjectSlug}
