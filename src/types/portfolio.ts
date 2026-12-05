@@ -51,26 +51,6 @@ export interface HeroMetric {
   readonly label: string;
 }
 
-export type HeroSkillNodeId =
-  | "core"
-  | "design-systems"
-  | "nextjs"
-  | "ai-native"
-  | "leadership";
-
-export interface HeroSchematicNodeSpec {
-  readonly id: HeroSkillNodeId;
-  readonly shortLabel: string;
-  readonly title: string;
-  readonly layer: string;
-  readonly metric: string;
-  readonly detail: string;
-  readonly anchorHref: "#projects" | "#experience" | "#workflow";
-  readonly anchorLabel: string;
-  readonly nx: number;
-  readonly ny: number;
-}
-
 export type ExperienceTrack =
   | "Engineering Leadership"
   | "Founder & Independent";
@@ -121,8 +101,6 @@ export interface SocialLink {
 }
 
 export interface PersonalInterestSection {
-  readonly ideOriginTitle: string;
-  readonly ideOriginBody: string;
   readonly currentBuildTitle: string;
   readonly currentBuildBadge: string;
   readonly currentBuildBody: string;
@@ -166,20 +144,3 @@ export type InquiryValidationResult =
   | { readonly ok: false; readonly errors: InquiryFieldErrors };
 
 export type InquiryDispatchMode = "sent" | "fallback";
-
-export interface SpringState {
-  readonly position: number;
-  readonly velocity: number;
-}
-
-export interface Point2D {
-  readonly x: number;
-  readonly y: number;
-}
-
-export interface Bounds2D {
-  readonly minX: number;
-  readonly maxX: number;
-  readonly minY: number;
-  readonly maxY: number;
-}
