@@ -55,6 +55,7 @@ test.describe("App shell & theme foundation", () => {
 
     // Switch to another famous IDE theme via the Base UI Theme Picker
     await page.getByTestId("theme-picker-trigger").click();
+    await expect(page.getByTestId("theme-picker-menu")).toBeVisible();
     await page.getByTestId("theme-option-tokyo-night").click();
     await expect(html).toHaveAttribute("data-theme", "tokyo-night");
     await expect(html).toHaveClass(/\bdark\b/);
@@ -64,6 +65,7 @@ test.describe("App shell & theme foundation", () => {
 
     // Reset back to Synthwave '84
     await page.getByTestId("theme-picker-trigger").click();
+    await expect(page.getByTestId("theme-picker-menu")).toBeVisible();
     await page.getByTestId("theme-option-synthwave84").click();
     await expect(html).toHaveAttribute("data-theme", "synthwave84");
 

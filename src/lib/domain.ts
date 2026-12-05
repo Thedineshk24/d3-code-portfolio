@@ -37,7 +37,7 @@ const inquirySchema = z.object({
       INQUIRY_LIMITS.emailMax,
       `Email must be at most ${INQUIRY_LIMITS.emailMax} characters.`,
     )
-    .email("Please enter a valid email address."),
+    .pipe(z.email("Please enter a valid email address.")),
   company: z
     .string()
     .trim()
@@ -159,7 +159,7 @@ export function validateInquiry(input: InquiryInput): InquiryValidationResult {
     };
   }
 
-  const fieldErrors = parsed.error.flatten().fieldErrors;
+  const fieldErrors = z.flattenError(parsed.error).fieldErrors;
   const errors: InquiryFieldErrors = {
     name: fieldErrors.name?.[0],
     email: fieldErrors.email?.[0],

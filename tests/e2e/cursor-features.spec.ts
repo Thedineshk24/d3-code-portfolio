@@ -28,6 +28,7 @@ test.describe("D3 Code IDE Features", () => {
 
     // Reset back to Synthwave '84
     await page.getByTestId("theme-picker-trigger").click();
+    await expect(page.getByTestId("theme-picker-menu")).toBeVisible();
     await page.getByTestId("theme-option-synthwave84").click();
     await expect(page.locator("html")).toHaveAttribute(
       "data-theme",
