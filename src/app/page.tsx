@@ -1,22 +1,7 @@
-import { IdeWorkbench } from "@/components/ide-workbench";
-import {
-  experienceEntries,
-  featuredProjects,
-  heroSchematicEdges,
-  heroSchematicNodes,
-  portfolioOwner,
-  workflowStages,
-} from "@/data";
+import { HomeExperience } from "@/components/home/home-experience";
+import "@/styles/daybreak.css";
+import "@/styles/home.css";
 
 export default function HomePage() {
-  return (
-    <IdeWorkbench
-      owner={portfolioOwner}
-      schematicNodes={heroSchematicNodes}
-      schematicEdges={heroSchematicEdges}
-      projects={featuredProjects}
-      experience={experienceEntries}
-      workflow={workflowStages}
-    />
-  );
+  return <HomeExperience />;
 }
