@@ -1,9 +1,7 @@
-import type { CSSProperties } from "react";
-import { ArrowDownRight, Mail, MapPin } from "lucide-react";
-import { HeroSchematicCanvas } from "@/components/hero-schematic-canvas";
-import { HeroTypewriterLine } from "@/components/hero-typewriter-line";
-import { SocialLinksList } from "@/components/social-links";
-import { Badge } from "@/components/ui/badge";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { HeroWebGlStage } from "@/components/hero-webgl-stage";
 import type { HeroSchematicNodeSpec, PortfolioOwner } from "@/types/portfolio";
 
 interface HeroSectionProps {
@@ -13,157 +11,136 @@ interface HeroSectionProps {
     HeroSchematicNodeSpec["id"],
     HeroSchematicNodeSpec["id"],
   ][];
+  readonly onOpenCommandPalette?: () => void;
 }
 
 export function HeroSection({
   owner,
   schematicNodes,
-  schematicEdges,
+  onOpenCommandPalette,
 }: HeroSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const update = () => {
+      const rect = section.getBoundingClientRect();
+      const total = Math.max(1, section.offsetHeight - window.innerHeight);
+      const traveled = Math.min(Math.max(-rect.top, 0), total);
+      setScrollProgress(traveled / total);
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  const wordmarkOpacity = 1 - Math.min(scrollProgress * 1.15, 0.85);
+  const wordmarkScale = 1 - scrollProgress * 0.08;
+
   return (
     <section
+      ref={sectionRef}
       id="top"
-      className="synthwave-hero-glow relative border-b border-[var(--border)] bg-[var(--bg)]"
+      data-testid="hero-section"
+      className="relative h-[220vh] bg-[#1a1030]"
     >
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.06fr_0.94fr] lg:items-center lg:gap-10 lg:py-16">
-        <div className="min-w-0">
-          <div
-            className="hero-stagger-item flex flex-wrap items-center gap-2.5"
-            style={{ "--enter-delay": "0ms" } as CSSProperties}
-          >
-            <Badge variant="live" className="max-w-full whitespace-normal">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <HeroWebGlStage
+          nodes={schematicNodes}
+          scrollProgress={scrollProgress}
+        />
+
+        {/* Minimal corner chrome — human-md method, own labels */}
+        <div className="pointer-events-none absolute inset-0 z-20 p-4 sm:p-6 lg:p-8">
+          <div className="pointer-events-auto absolute top-4 right-4 left-4 flex items-start justify-between gap-4 sm:top-6 sm:right-6 sm:left-6 lg:top-8 lg:right-8 lg:left-8">
+            <a
+              href="#top"
+              className="inline-flex items-center gap-2 font-mono text-[11px] tracking-wide text-white/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+            >
+              <span>systems.md</span>
               <span
-                className="size-1.5 shrink-0 rounded-full bg-[var(--signal-live)]"
+                className="size-1.5 rounded-full bg-[var(--accent)]"
                 aria-hidden="true"
               />
-              <span>{owner.headline}</span>
-            </Badge>
-            <span className="inline-flex items-center gap-1 font-mono text-xs text-[var(--text-subtle)]">
-              <MapPin className="size-3.5 text-[var(--accent-cyan)]" aria-hidden="true" />
-              {owner.location}
-            </span>
-          </div>
-
-          <p
-            className="hero-stagger-item mt-4 font-mono text-xs text-[var(--text-subtle)]"
-            style={{ "--enter-delay": "35ms" } as CSSProperties}
-          >
-            Overview &amp; Core Skills · <span className="text-[var(--accent-cyan)]">portfolio/dinesh.tsx</span>
-          </p>
-
-          <h1
-            className="hero-stagger-item mt-2 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl lg:text-[3.15rem] lg:leading-[1.08]"
-            style={{ "--enter-delay": "60ms" } as CSSProperties}
-          >
-            Building web platforms, design systems &amp;{" "}
-            <span className="synthwave-title-gradient font-serif italic font-normal">
-              AI-native
-            </span>{" "}
-            products.
-          </h1>
-
-          <HeroTypewriterLine />
-
-          <div
-            className="hero-stagger-item mt-5 min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]/85 p-3.5 font-mono text-[11px] leading-relaxed text-[var(--text-muted)] sm:p-4 sm:text-xs"
-            style={{ "--enter-delay": "100ms" } as CSSProperties}
-          >
-            <div className="flex min-w-0 gap-3">
-              <span className="shrink-0 select-none text-[var(--text-subtle)]" aria-hidden="true">
-                01
-              </span>
-              <span className="min-w-0 break-words">
-                <span className="text-[var(--accent)]">const</span>{" "}
-                <span className="text-[var(--accent-cyan)]">engineer</span> ={" "}
-                {`{`}
-              </span>
-            </div>
-            <div className="flex min-w-0 gap-3">
-              <span className="shrink-0 select-none text-[var(--text-subtle)]" aria-hidden="true">
-                02
-              </span>
-              <span className="min-w-0 break-words pl-2 sm:pl-3">
-                name: <span className="text-[var(--accent-gold)]">&quot;{owner.name}&quot;</span>,{" "}
-                experience: <span className="text-[var(--accent-gold)]">&quot;{owner.experienceYears}&quot;</span>,
-              </span>
-            </div>
-            <div className="flex min-w-0 gap-3">
-              <span className="shrink-0 select-none text-[var(--text-subtle)]" aria-hidden="true">
-                03
-              </span>
-              <span className="min-w-0 break-words pl-2 sm:pl-3">
-                focus: <span className="text-[var(--signal-live)]">&quot;Frontend Platform @Docthub · 5-member team · Base UI &amp; AI&quot;</span>
-              </span>
-            </div>
-            <div className="flex min-w-0 gap-3">
-              <span className="shrink-0 select-none text-[var(--text-subtle)]" aria-hidden="true">
-                04
-              </span>
-              <span>{`};`}</span>
-            </div>
-          </div>
-
-          <p
-            className="hero-stagger-item mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base"
-            style={{ "--enter-delay": "125ms" } as CSSProperties}
-          >
-            I&apos;m <strong className="font-semibold text-[var(--text)]">{owner.name}</strong>
-            —Frontend Engineer &amp; AI Application Developer with{" "}
-            {owner.experienceYears} of experience leading a{" "}
-            {owner.teamSizeLabel} at Docthub (championing product mindset &amp;
-            AI tooling since 2023), rebuilding web apps for Core Web Vitals, and
-            shipping personal products—Validateitnow, Getkavoo &amp; Relentless.
-          </p>
-
-          <div
-            className="hero-stagger-item mt-6 flex flex-wrap items-center gap-3"
-            style={{ "--enter-delay": "155ms" } as CSSProperties}
-          >
-            <a
-              href="#projects"
-              className="tactile-press inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--accent-border)] bg-[var(--accent)] px-4 font-mono text-xs font-semibold text-[var(--accent-fg)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-cyan)]"
-            >
-              <span>Explore Featured Projects</span>
-              <ArrowDownRight className="size-4" aria-hidden="true" />
             </a>
-            <a
-              href="#contact"
-              className="tactile-press inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-cyan)]"
-            >
-              <Mail className="size-3.5 text-[var(--accent-cyan)]" aria-hidden="true" />
-              <span>Start an Inquiry</span>
-            </a>
-          </div>
-
-          <div
-            className="hero-stagger-item mt-6"
-            style={{ "--enter-delay": "190ms" } as CSSProperties}
-          >
-            <SocialLinksList socials={owner.socials} variant="pill" />
-          </div>
-
-          <dl className="mt-8 grid grid-cols-2 gap-4 border-t border-[var(--border)] pt-5 sm:grid-cols-4">
-            {owner.heroMetrics.map((metric) => (
-              <div
-                key={metric.label}
-                className="flex min-w-0 flex-col justify-between gap-1.5"
+            <div className="flex items-center gap-3">
+              {onOpenCommandPalette ? (
+                <button
+                  type="button"
+                  onClick={onOpenCommandPalette}
+                  className="tactile-press font-mono text-[11px] text-white/70 underline decoration-white/20 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+                >
+                  jump
+                </button>
+              ) : null}
+              <a
+                href="#projects"
+                className="tactile-press inline-flex items-center rounded-full bg-[var(--accent)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--accent-fg)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
-                <dt className="font-mono text-[10px] leading-tight uppercase tracking-wider text-[var(--text-subtle)]">
-                  {metric.label}
-                </dt>
-                <dd className="tabular-nums font-mono text-base font-semibold whitespace-nowrap text-[var(--accent-cyan)] sm:text-lg">
-                  {metric.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+                index
+              </a>
+            </div>
+          </div>
 
-        <div className="min-w-0">
-          <HeroSchematicCanvas
-            nodes={schematicNodes}
-            edges={schematicEdges}
-          />
+          {/* Wordmark sits high on the wall plane — objects own the floor below */}
+          <div
+            className="pointer-events-none absolute top-[14%] right-4 left-4 mx-auto flex max-w-5xl flex-col items-center text-center sm:top-[16%] sm:right-6 sm:left-6 lg:right-8 lg:left-8"
+            style={{
+              opacity: wordmarkOpacity,
+              transform: `scale(${wordmarkScale})`,
+            }}
+          >
+            <h1 className="text-[clamp(3.4rem,12vw,8.5rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-white">
+              systems
+              <span className="font-serif text-[0.86em] font-normal italic text-white">
+                .md
+              </span>
+              <span
+                className="ml-2 inline-block size-[0.18em] translate-y-[-0.35em] rounded-full bg-[var(--accent)] align-middle"
+                aria-hidden="true"
+              />
+            </h1>
+            <p className="mt-4 max-w-xl font-mono text-[12px] leading-relaxed text-white/75 sm:text-sm">
+              a working studio for design systems, platforms &amp; AI-native craft.
+            </p>
+          </div>
+
+          <div className="pointer-events-auto absolute right-4 bottom-4 left-4 grid grid-cols-[1fr_auto_1fr] items-end gap-3 sm:right-6 sm:bottom-6 sm:left-6 lg:right-8 lg:bottom-8 lg:left-8">
+            <p className="font-mono text-[10px] tracking-[0.14em] text-white/80 uppercase sm:text-[11px]">
+              {owner.name}
+            </p>
+            <div className="space-y-1 text-center font-mono text-[11px] leading-relaxed text-white/85 sm:text-xs">
+              <p>
+                <span className="text-[var(--accent)]">&gt;</span> not a dashboard.
+                not a template. a stage.
+              </p>
+              <p>
+                <span className="text-[var(--accent)]">&gt;</span>{" "}
+                {owner.headline}
+              </p>
+              <p>
+                <span className="text-[var(--accent)]">&gt;</span>{" "}
+                {owner.experienceYears} · {owner.location}
+              </p>
+            </div>
+            <div className="justify-self-end text-right">
+              <p className="font-mono text-[10px] tracking-[0.16em] text-white/80 uppercase sm:text-[11px]">
+                scroll
+              </p>
+              <span
+                className="ml-auto mt-2 block h-8 w-px bg-white/45 sm:h-10"
+                aria-hidden="true"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </section>

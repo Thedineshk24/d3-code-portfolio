@@ -9,7 +9,7 @@ test.describe("D3 Code IDE Features", () => {
     const bootSkip = page.getByTestId("cli-boot-skip");
     await expect(bootSkip).toBeVisible();
     await bootSkip.click();
-    await expect(page.getByTestId("hero-schematic-canvas")).toBeVisible();
+    await expect(page.getByTestId("hero-webgl-canvas")).toBeVisible();
 
     // 1. Open Quick Jump Palette (keyboard shortcut on desktop, search button on mobile) and switch theme
     if (isMobile) {
