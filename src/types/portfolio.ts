@@ -39,6 +39,8 @@ export interface FeaturedProject {
   readonly organization: string;
   readonly period: string;
   readonly liveUrl?: string;
+  readonly repoUrl?: string;
+  readonly articleUrl?: string;
   readonly stack: readonly string[];
   readonly outcomes: readonly string[];
   readonly schematic: ArchitectureSchematic;

@@ -110,7 +110,7 @@ export function CursorAiPanel({
             Overview
           </span>
           <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 text-[var(--accent)]">
-            7 Projects
+            8 Projects
           </span>
           <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 text-[var(--accent-gold)]">
             5+ Yrs Career

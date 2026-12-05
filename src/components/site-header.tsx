@@ -6,7 +6,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 const EDITOR_TABS = [
   { href: "#top", label: "Overview", file: "dinesh.tsx", extColor: "text-[var(--accent-cyan)]" },
-  { href: "#projects", label: "Projects (7)", file: "projects.ts", extColor: "text-[var(--accent-cyan)]" },
+  { href: "#projects", label: "Projects (8)", file: "projects.ts", extColor: "text-[var(--accent-cyan)]" },
   { href: "#experience", label: "Experience", file: "experience.json", extColor: "text-[var(--accent-gold)]" },
   { href: "#workflow", label: "How I Work", file: "workflow.md", extColor: "text-[var(--accent)]" },
   { href: "#contact", label: "Contact", file: "contact.ts", extColor: "text-[var(--signal-live)]" },

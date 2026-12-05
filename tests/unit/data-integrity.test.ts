@@ -13,18 +13,24 @@ import { getIdeTheme, IDE_THEMES } from "@/data/themes";
 import { toSlug } from "@/lib/domain";
 
 describe("verified portfolio data integrity", () => {
-  it("contains 7 featured projects with unique valid slugs and zero placeholder URLs", () => {
-    expect(featuredProjects).toHaveLength(7);
+  it("contains 8 featured projects with unique valid slugs and zero placeholder URLs", () => {
+    expect(featuredProjects).toHaveLength(8);
     const slugs = new Set(featuredProjects.map((p) => p.slug));
-    expect(slugs.size).toBe(7);
+    expect(slugs.size).toBe(8);
 
     for (const project of featuredProjects) {
       expect(toSlug(project.slug)).toBe(project.slug);
       expect(project.outcomes.length).toBeGreaterThan(0);
       expect(project.schematic.nodes.length).toBeGreaterThan(0);
-      if (project.liveUrl) {
-        expect(project.liveUrl).toMatch(/^https:\/\//);
-        expect(project.liveUrl).not.toContain("[");
+      for (const optionalUrl of [
+        project.liveUrl,
+        project.repoUrl,
+        project.articleUrl,
+      ]) {
+        if (optionalUrl) {
+          expect(optionalUrl).toMatch(/^https:\/\//);
+          expect(optionalUrl).not.toContain("[");
+        }
       }
     }
   });

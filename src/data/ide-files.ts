@@ -36,7 +36,7 @@ export const IDE_TREE_FOLDERS: readonly IdeTreeFolder[] = [
         label: "Shipped Projects",
         name: "projects.ts",
         path: "portfolio/projects.ts",
-        badge: "5",
+        badge: "8",
         accent: "magenta",
         sectionHref: "#projects",
       },
@@ -117,7 +117,7 @@ export const IDE_ROOT_FILES: readonly IdeTreeFile[] = [
 
 - Portfolio Owner: Dinesh Katariya (5+ yrs, Frontend Team Lead @Docthub, 5-member team)
 - Interactive Skill Map: Click any skill node in the hero diagram to inspect proof
-- Featured Work (7 Projects): Design System & Base UI Migration (#1), Enterprise Candidate Search & CWV Rebuilds, Template CLI, Website Builder R&D, Validateitnow, Getkavoo, Relentless
+- Featured Work (8 Projects): Design System & Base UI Migration (#1), Enterprise Candidate Search & CWV Rebuilds, Template CLI, Website Builder R&D PoC, Codebase Crypt (Kiroween Hackathon), Validateitnow, Getkavoo, Relentless
 - Beyond Code: Named "D3 Code" after Theo's T3 Code; building Relentless (strength tracker); fascinated by anime, AI/CS, consciousness & RSI/ASI`,
   },
   {

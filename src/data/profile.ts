@@ -136,9 +136,9 @@ export const heroSchematicNodes: readonly HeroSchematicNodeSpec[] = [
     shortLabel: "AI-Native Dev",
     title: "AI Tooling (2023+), Cursor & Claude Code",
     layer: "Core Skill",
-    metric: "Validateitnow · Getkavoo · Relentless",
+    metric: "Codebase Crypt · Validateitnow · Relentless",
     detail:
-      "Championed AI tooling in my team back in 2023 and ship full products using Cursor, Claude Code, and Vercel AI SDK—including Relentless in React Native Web.",
+      "Championed AI tooling in my team back in 2023 and ship full products using Cursor, Claude Code, and Vercel AI SDK—including Codebase Crypt, Validateitnow, and Relentless.",
     anchorHref: "#workflow",
     anchorLabel: "Explore AI workflow",
     nx: 0.22,

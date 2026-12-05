@@ -78,9 +78,12 @@ test.describe("Portfolio E2E", () => {
     }
 
     // 2. Featured Projects filter, search, and detail drawer flow
-    await expect(page.getByTestId("project-count")).toHaveText("7 of 7 shown");
+    await expect(page.getByTestId("project-count")).toHaveText("8 of 8 shown");
     await page.getByTestId("filter-pill-Personal Products").click();
-    await expect(page.getByTestId("project-count")).toHaveText("3 of 7 shown");
+    await expect(page.getByTestId("project-count")).toHaveText("4 of 8 shown");
+    await expect(
+      page.getByTestId("featured-project-codebase-crypt"),
+    ).toBeVisible();
     await expect(
       page.getByTestId("featured-project-validateitnow"),
     ).toBeVisible();

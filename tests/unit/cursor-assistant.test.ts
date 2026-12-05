@@ -17,6 +17,12 @@ describe("cursor-assistant grounded replies", () => {
     expect(reply.answer).toContain("Core Web Vitals");
   });
 
+  it("answers questions about Codebase Crypt hackathon build with verified links", () => {
+    const reply = answerVisitorQuestion("Tell me about Codebase Crypt Kiroween hackathon");
+    expect(reply.answer).toContain("https://codebase-crypt.vercel.app");
+    expect(reply.citations[0]?.projectSlug).toBe("codebase-crypt");
+  });
+
   it("answers questions about Relentless, D3 Code origin, and personal curiosities", () => {
     const relentlessReply = answerVisitorQuestion("What is Relentless?");
     expect(relentlessReply.answer).toContain("React Native Web");

@@ -114,6 +114,31 @@ export function answerVisitorQuestion(rawQuery: string): AssistantReply {
     };
   }
 
+  if (
+    q.includes("crypt") ||
+    q.includes("kiroween") ||
+    q.includes("hackathon") ||
+    q.includes("exorcise") ||
+    q.includes("haunting")
+  ) {
+    const proj = featuredProjects.find((p) => p.slug === "codebase-crypt");
+    return {
+      answer:
+        "Codebase Crypt (https://codebase-crypt.vercel.app) is Dinesh's November 2026 Kiroween hackathon build—an interactive @xyflow/react + Next.js visualizer that turns any public GitHub repo into a haunted crypt scoring churn, age, size, and dead code (Cursed Relics, Ghosts, Tombstones), with a 12-week Séance scrub and Exorcise spec export. Built with Kiro specs and finished inside Cursor (documented on Medium).",
+      toolTrace: [
+        "Read(src/data/projects.ts#codebase-crypt)",
+        "CheckURL(https://codebase-crypt.vercel.app)",
+      ],
+      citations: [
+        {
+          label: `Projects (${proj?.title ?? "Codebase Crypt"})`,
+          href: "#projects",
+          projectSlug: proj?.slug,
+        },
+      ],
+    };
+  }
+
   if (q.includes("validateitnow") || q.includes("waitlist")) {
     const proj = featuredProjects.find((p) => p.slug === "validateitnow");
     return {
@@ -245,7 +270,7 @@ export function answerVisitorQuestion(rawQuery: string): AssistantReply {
   }
 
   return {
-    answer: `${portfolioOwner.name} is a ${portfolioOwner.headline} based in ${portfolioOwner.location} (${portfolioOwner.experienceYears}, leading a ${portfolioOwner.teamSizeLabel}). Explore his 7 shipped/active projects—from Docthub's Base UI migration & Core Web Vitals rebuilds to Validateitnow, Getkavoo, and Relentless—or read Beyond Code.`,
+    answer: `${portfolioOwner.name} is a ${portfolioOwner.headline} based in ${portfolioOwner.location} (${portfolioOwner.experienceYears}, leading a ${portfolioOwner.teamSizeLabel}). Explore his 8 shipped/active projects—from Docthub's Base UI migration & Core Web Vitals rebuilds to Codebase Crypt, Validateitnow, Getkavoo, and Relentless—or read Beyond Code.`,
     toolTrace: ["Read(src/data/profile.ts)", "List(src/data/projects.ts)"],
     citations: [
       { label: "Projects (projects.ts)", href: "#projects" },

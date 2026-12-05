@@ -234,6 +234,72 @@ export const featuredProjects: readonly FeaturedProject[] = [
     },
   },
   {
+    slug: "codebase-crypt",
+    title: "Codebase Crypt (Kiroween Hackathon)",
+    tagline:
+      "Summon any public GitHub repo as a haunted crypt—scoring maintenance debt and exorcising hotspots into specs.",
+    summary:
+      "Built for the Kiroween hackathon (November 2026) and completed largely inside Cursor using spec-driven engineering. Visualizes public GitHub repositories with @xyflow/react as interactive crypt chambers where files receive a 0–100 Haunting Score from git churn, age, size, TODO density, and multi-language import-graph dead-code analysis—plus a 12-week Séance heat timeline and AI Exorcise spec export.",
+    category: "Personal Products",
+    access: "Public Live",
+    organization: "Kiroween Hackathon · Personal",
+    period: "November 2026",
+    liveUrl: "https://codebase-crypt.vercel.app",
+    repoUrl: "https://github.com/Thedineshk24/Codebase-Crypt",
+    articleUrl:
+      "https://medium.com/@thedineshk24/codebase-crypt-my-kiroween-build-and-why-i-finished-it-in-cursor-ebe75becbeef",
+    stack: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "@xyflow/react",
+      "Vercel AI SDK",
+      "shadcn/ui",
+      "Zod",
+      "JSZip",
+      "Vitest",
+    ],
+    outcomes: [
+      "Engineered deterministic 0–100 Haunting Score and multi-language import-graph detectors (TS/JS, Go, Rust, Python, PHP, Ruby, C/C++) to flag Cursed Relics, Ghosts, and Tombstones.",
+      "Built an interactive Séance commit-heat timeline and AI Exorcise bundle exporter (requirements.md, design.md, tasks.md) with Gemini + offline fallback.",
+      "Documented the Kiro-to-Cursor harness workflow and context lessons on Medium alongside the live Vercel deployment and open-source repo.",
+    ],
+    schematic: {
+      summary: "GitHub Tree Summon → Haunting Score & Import Graph → Crypt Map & Exorcise Spec",
+      nodes: [
+        {
+          id: "summon",
+          label: "Repo Summon Engine",
+          layer: "Client & UI",
+          detail: "Loads public GitHub file trees and commit heat or instant offline story fixtures.",
+        },
+        {
+          id: "scoring",
+          label: "Haunting Score & Detectors",
+          layer: "Compute & AI",
+          detail: "Combines churn, file age, byte size, TODOs, and import graphs to avoid Ghost false positives.",
+        },
+        {
+          id: "crypt",
+          label: "@xyflow/react Crypt & Séance",
+          layer: "Client & UI",
+          detail: "Visualizes folders as chambers, files as lit relics, and scrubs a 12-week commit arc.",
+        },
+        {
+          id: "exorcise",
+          label: "Exorcise Spec Generator",
+          layer: "Edge & Infra",
+          detail: "Streams cleanup specs via Vercel AI SDK / Gemini or deterministic templates as zip bundles.",
+        },
+      ],
+      edges: [
+        { from: "summon", to: "scoring", signalLabel: "AST & Commit Heat" },
+        { from: "scoring", to: "crypt", signalLabel: "Haunting Grades" },
+        { from: "crypt", to: "exorcise", signalLabel: "Hotspot Spec Bundle" },
+      ],
+    },
+  },
+  {
     slug: "validateitnow",
     title: "Validateitnow",
     tagline:

@@ -113,16 +113,42 @@ export function ProjectDetailDrawer({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--surface-elevated)]/50 px-5 py-4 sm:px-6">
-                {project.liveUrl ? (
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="tactile-press inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--text)] px-4 text-sm font-medium text-[var(--bg)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                  >
-                    <span>Visit Live Product</span>
-                    <ArrowUpRight className="size-4" aria-hidden="true" />
-                  </a>
+                {project.liveUrl || project.repoUrl || project.articleUrl ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tactile-press inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--text)] px-4 text-sm font-medium text-[var(--bg)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      >
+                        <span>Visit Live Product</span>
+                        <ArrowUpRight className="size-4" aria-hidden="true" />
+                      </a>
+                    )}
+                    {project.repoUrl && (
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tactile-press inline-flex h-10 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-mono font-medium text-[var(--text)] hover:border-[var(--border-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      >
+                        <span>GitHub Repo</span>
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+                    {project.articleUrl && (
+                      <a
+                        href={project.articleUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tactile-press inline-flex h-10 items-center gap-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 text-xs font-mono font-medium text-[var(--accent)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      >
+                        <span>Medium Story</span>
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-subtle)]">
                     <Lock className="size-3.5" aria-hidden="true" />
