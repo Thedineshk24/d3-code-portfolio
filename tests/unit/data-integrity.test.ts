@@ -8,10 +8,10 @@ import {
 import { toSlug } from "@/lib/domain";
 
 describe("verified portfolio data integrity", () => {
-  it("contains 8 featured projects with unique valid slugs and zero placeholder URLs", () => {
-    expect(featuredProjects).toHaveLength(8);
+  it("contains 9 featured projects with unique valid slugs and zero placeholder URLs", () => {
+    expect(featuredProjects).toHaveLength(9);
     const slugs = new Set(featuredProjects.map((p) => p.slug));
-    expect(slugs.size).toBe(8);
+    expect(slugs.size).toBe(9);
 
     for (const project of featuredProjects) {
       expect(toSlug(project.slug)).toBe(project.slug);

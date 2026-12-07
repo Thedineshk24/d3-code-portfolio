@@ -33,7 +33,7 @@ export const homeCopy = {
     "and ship my own products after hours.",
   ],
   toolboxTitle: "the *toolbox*",
-  workIntro: ["Eight things I’m proud of.", "Some public, some *behind the firewall*."],
+  workIntro: ["Nine things I’m proud of.", "Some public, some *behind the firewall*."],
   pathIntro: ["Five years, one long-running team,", "and a few products of *my own*."],
   practiceIntro: ["Fast agents need *slow, boring* guardrails.", "Here’s the loop I run."],
   contactTitle: "Let’s build something *kind*.",
