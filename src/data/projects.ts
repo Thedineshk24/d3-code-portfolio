@@ -234,6 +234,68 @@ export const featuredProjects: readonly FeaturedProject[] = [
     },
   },
   {
+    slug: "swagger-lookup",
+    title: "swagger-lookup",
+    tagline:
+      "Look up one endpoint in a Swagger or OpenAPI spec from the terminal or an MCP server.",
+    summary:
+      "Built @dinesh-katariya/swagger-lookup so a coding agent can query a Swagger / OpenAPI spec instead of pasting the whole file. CLI covers search, show, audit, and an interactive terminal browser; the MCP server exposes six tools for Cursor, Claude Code, and VS Code; sync writes small per-endpoint and schema files into the repo. Works with OpenAPI 3.0 / 3.1 and Swagger 2.0 from a raw JSON/YAML URL, a local file, or a discovered Swagger UI page. Reads the spec only—never calls the API.",
+    category: "AI & R&D",
+    access: "Public Live",
+    organization: "Personal · Open Source",
+    period: "December 2026",
+    liveUrl: "https://www.npmjs.com/package/@dinesh-katariya/swagger-lookup",
+    repoUrl: "https://github.com/Thedineshk24/swagger-lookup",
+    stack: [
+      "Node.js CLI",
+      "MCP Server",
+      "OpenAPI 3 / Swagger 2",
+      "@modelcontextprotocol/sdk",
+      "Zod",
+      "js-yaml",
+      "Vitest",
+    ],
+    outcomes: [
+      "Published on npm as a CLI that returns one endpoint or schema instead of the full spec.",
+      "Six MCP tools: api_overview, search_endpoints, list_endpoints, get_endpoint, get_schema, reload_spec—responses kept under ~40KB.",
+      "sync writes per-endpoint and schema files into the repo; audit lists missing docs for the backend team.",
+    ],
+    schematic: {
+      summary: "Spec URL / Swagger UI → Parser → CLI · MCP · Synced Files",
+      nodes: [
+        {
+          id: "source",
+          label: "OpenAPI / Swagger Source",
+          layer: "Edge & Infra",
+          detail: "Raw JSON/YAML URL, local file, or discovered Swagger UI page (ASP.NET, Spring, FastAPI, NestJS, and similar).",
+        },
+        {
+          id: "engine",
+          label: "Spec Parser",
+          layer: "Compute & AI",
+          detail: "Parses OpenAPI 3 / Swagger 2 and returns a single endpoint or schema by search or tag.",
+        },
+        {
+          id: "mcp",
+          label: "MCP Server + CLI",
+          layer: "Client & UI",
+          detail: "Interactive TUI, search/show/audit commands, and init config for Cursor, Claude Code, and VS Code.",
+        },
+        {
+          id: "sync",
+          label: "Synced Endpoint Files",
+          layer: "Edge & Infra",
+          detail: "Writes INDEX.md plus per-tag endpoint and schema JSON into the repo.",
+        },
+      ],
+      edges: [
+        { from: "source", to: "engine", signalLabel: "Fetched Spec" },
+        { from: "engine", to: "mcp", signalLabel: "One Endpoint / Schema" },
+        { from: "engine", to: "sync", signalLabel: "Endpoint Files" },
+      ],
+    },
+  },
+  {
     slug: "codebase-crypt",
     title: "Codebase Crypt (Kiroween Hackathon)",
     tagline:

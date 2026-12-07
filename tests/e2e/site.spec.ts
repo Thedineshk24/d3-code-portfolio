@@ -27,7 +27,7 @@ test.describe("homepage (dinesh.md)", () => {
     await expect(row).toBeVisible();
     await row.click();
     await expect(page.getByRole("region", { name: "3. selected work" })).toBeInViewport();
-    await expect(page.getByText("Eight things I’m proud of.")).toBeVisible();
+    await expect(page.getByText("Nine things I’m proud of.")).toBeVisible();
   });
 
   test("contact form validates, then hands off to email", async ({ page }) => {

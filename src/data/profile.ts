@@ -8,7 +8,7 @@ export const portfolioOwner: PortfolioOwner = {
   experienceYears: "5+ years",
   teamSizeLabel: "5-member frontend team",
   summary:
-    "Frontend Engineer & AI Application Developer with 5+ years of experience building high-performance web applications, in-house component libraries, scalable frontends, and AI-driven digital products. I lead and mentor a 5-member frontend team at Docthub—encouraging product-level ownership and early AI adoption since 2023—while shipping personal products like Validateitnow, Getkavoo, and Relentless.",
+    "Frontend Engineer & AI Application Developer with 5+ years of experience building high-performance web applications, in-house component libraries, scalable frontends, and AI-driven digital products. I lead and mentor a 5-member frontend team at Docthub—encouraging product-level ownership and early AI adoption since 2023—while shipping personal products like swagger-lookup, Validateitnow, Getkavoo, and Relentless.",
   about: {
     currentBuildTitle: "Now Building: Relentless",
     currentBuildBadge: "React Native Web · In Progress",
