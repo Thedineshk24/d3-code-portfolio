@@ -1100,6 +1100,68 @@
   }
 }
 
+/* ----------------------------------------------------------------- stills */
+
+.op-still {
+  --still-max: min(68vh, calc(100svh - 120px - 22vh - 4.5rem));
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  width: min(720px, 100%, calc(var(--still-max) * 3 / 2));
+  max-height: 100%;
+  margin: 0;
+}
+
+.op-still[data-shape="portrait"] {
+  width: min(100%, calc(var(--still-max) * 3 / 4));
+}
+
+.op-still-photo {
+  position: relative;
+  width: 100%;
+  max-height: var(--still-max);
+  overflow: hidden;
+  border-radius: var(--op-radius);
+  background: var(--op-ink);
+  box-shadow: 0 36px 70px -42px rgb(13 11 43 / 0.7);
+}
+
+.op-still-photo img {
+  object-fit: cover;
+  object-position: var(--focus-wide, center);
+}
+
+.op-still-caption {
+  margin: 0;
+  font-family: var(--op-display);
+  font-size: clamp(28px, 4vw, 52px);
+  font-weight: 460;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.op-still-label {
+  margin: 0;
+  color: var(--text-soft);
+  font-family: var(--op-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 700px) {
+  .op-still {
+    --still-max: min(62vh, calc(100svh - 108px - 16vh - 4.5rem));
+  }
+
+  .op-still-photo img {
+    object-position: var(--focus-tall, center);
+  }
+}
+
 /* ------------------------------------------------------- reduced motion */
 
 @media (prefers-reduced-motion: reduce) {

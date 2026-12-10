@@ -66,6 +66,17 @@ test.describe("long-form pages", () => {
     expect(errors).toEqual([]);
   });
 
+  test("the opening still has a real height", async ({ page }) => {
+    await page.goto("/optimism");
+    await page.getByRole("button", { name: "chapters" }).click();
+    const sheet = page.getByRole("navigation", { name: "Chapters" });
+    await sheet.getByRole("link", { name: /why this file exists/ }).click();
+    const photo = page.getByRole("img", { name: /boulder/ });
+    await expect(photo).toBeVisible();
+    const box = await photo.boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThan(0);
+  });
+
   test("DINESH.md loads", async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto("/manifesto");

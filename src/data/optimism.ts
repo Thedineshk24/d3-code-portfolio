@@ -5,6 +5,8 @@
  * Text markup: wrap a phrase in *asterisks* for the italic, sun-highlighted accent.
  */
 
+import type { StillId } from "@/data/stills";
+
 export type OptimismFrame =
   | { type: "rise"; lines: string[]; size?: "md" | "lg" | "xl"; align?: "left" | "right" | "center" }
   | { type: "word"; text: string }
@@ -12,7 +14,8 @@ export type OptimismFrame =
   | { type: "growth"; caption: string; aside: string }
   | { type: "checklist"; title: string; items: string[] }
   | { type: "bloom"; title: string; items: string[] }
-  | { type: "signoff"; lines: string[]; sign: string; note: string };
+  | { type: "signoff"; lines: string[]; sign: string; note: string }
+  | { type: "still"; id: StillId };
 
 export type OptimismChapter = {
   id: string;
@@ -38,6 +41,7 @@ export const optimismChapters: OptimismChapter[] = [
     id: "why",
     title: "why this file exists",
     frames: [
+      { type: "still", id: "river" },
       { type: "rise", size: "lg", lines: ["Cynicism looks smart.", "It costs nothing", "and builds nothing."] },
       { type: "rise", size: "lg", align: "right", lines: ["Optimism isn’t a mood.", "It’s a *direction*", "you pick every morning."] },
       { type: "word", text: "Anyway." },
@@ -90,6 +94,7 @@ export const optimismChapters: OptimismChapter[] = [
         caption: "1% better, every day, for a year.",
         aside: "0.99 ^ 365 = 0.03. Same effort, other direction.",
       },
+      { type: "still", id: "compound" },
       { type: "rise", size: "lg", align: "right", lines: ["Don’t wait for the big leap.", "Stack *boring wins*", "until they aren’t boring."] },
     ],
   },
@@ -137,6 +142,7 @@ export const optimismChapters: OptimismChapter[] = [
     title: "hope is a practice",
     frames: [
       { type: "rise", size: "lg", lines: ["Hope isn’t waiting", "for things to get better."] },
+      { type: "still", id: "bench" },
       { type: "rise", size: "xl", align: "right", lines: ["It’s *rehearsing* better", "until it’s real."] },
     ],
   },
@@ -173,6 +179,7 @@ export const optimismChapters: OptimismChapter[] = [
     id: "dusk",
     title: "see you tomorrow",
     frames: [
+      { type: "still", id: "night" },
       {
         type: "signoff",
         lines: ["The sun sets.", "It also, reliably, *rises*."],

@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { DaybreakChapter, Rich, RiseLines, SunriseGlyph, type Vars } from "@/components/daybreak/daybreak-parts";
+import { DaybreakChapter, Rich, RiseLines, StillFrame, SunriseGlyph, type Vars } from "@/components/daybreak/daybreak-parts";
 import { DaybreakShell } from "@/components/daybreak/daybreak-shell";
 import { HomeContact } from "@/components/home/home-contact";
 import { experienceEntries, featuredProjects, portfolioOwner, workflowStages } from "@/data";
 import { homeChapters, homeCopy, homeMeta } from "@/data/home";
+import { stills } from "@/data/stills";
 import type { ExperienceEntry, FeaturedProject, ProjectAccessClassification, WorkflowStage } from "@/types/portfolio";
 
 const ACCESS_TONE: Record<ProjectAccessClassification, string> = {
@@ -353,6 +354,7 @@ export function HomeExperience() {
         title="hello"
         frames={[
           <RiseLines key="o" lines={homeCopy.helloOpener} size="xl" />,
+          <StillFrame key="room" still={stills.room} />,
           <Stats key="s" />,
           <RiseLines key="c" lines={homeCopy.helloCloser} size="lg" align="right" />,
         ]}
@@ -384,6 +386,7 @@ export function HomeExperience() {
         title="the path so far"
         frames={[
           <RiseLines key="i" lines={homeCopy.pathIntro} size="lg" align="right" />,
+          <StillFrame key="letters" still={stills.letters} />,
           ...(docthub ? [<Timeline key="d" entry={docthub} />] : []),
           <Independent key="f" entries={independent} />,
         ]}
@@ -403,7 +406,13 @@ export function HomeExperience() {
         id="beyond"
         number={6}
         title="beyond tickets"
-        frames={[<NowBuilding key="n" />, <Curiosities key="c" />, <Paperwork key="p" />]}
+        frames={[
+          <NowBuilding key="n" />,
+          <Curiosities key="c" />,
+          <StillFrame key="tickets" still={stills.tickets} />,
+          <StillFrame key="quiet" still={stills.quiet} />,
+          <Paperwork key="p" />,
+        ]}
       />
 
       <DaybreakChapter id="contact" title="say hello" flow={<Contact />} />

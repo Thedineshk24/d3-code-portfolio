@@ -1,6 +1,9 @@
 /* Shared visual pieces of the Daybreak design system (/ and /optimism). */
 
+import Image from "next/image";
 import { type CSSProperties, Fragment, type ReactNode } from "react";
+
+import { stillAspectRatio, type Still } from "@/data/stills";
 
 export type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -41,6 +44,40 @@ export function RiseLines({
         </span>
       ))}
     </div>
+  );
+}
+
+/** One photograph and its beat. The box has an aspect ratio so `fill` cannot collapse. */
+export function StillFrame({ still }: { still: Still }) {
+  return (
+    <figure
+      className="op-still"
+      data-shape={still.shape}
+      data-still={still.id}
+      style={
+        {
+          "--focus-wide": still.focus.wide,
+          "--focus-tall": still.focus.tall,
+        } as Vars
+      }
+    >
+      <div className="op-still-photo" style={{ aspectRatio: stillAspectRatio(still.shape) }}>
+        <Image
+          src={still.src}
+          alt={still.alt}
+          fill
+          sizes="(max-width: 700px) 92vw, 720px"
+          placeholder="blur"
+          preload={still.priority === true}
+        />
+      </div>
+      {still.caption ? (
+        <figcaption className="op-still-caption">
+          <Rich text={still.caption} />
+        </figcaption>
+      ) : null}
+      {still.label ? <p className="op-still-label">{still.label}</p> : null}
+    </figure>
   );
 }
 
