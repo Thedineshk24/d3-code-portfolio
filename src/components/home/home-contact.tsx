@@ -1,12 +1,25 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { INQUIRY_LIMITS, validateInquiry } from "@/lib/domain";
 import type { InquiryDispatchMode, InquiryFieldErrors, InquiryInput } from "@/types/portfolio";
 
 type Submission = { mode: InquiryDispatchMode; fallbackEmail: string; inquiry: InquiryInput };
 
 const EMPTY: InquiryInput = { name: "", email: "", company: "", message: "" };
+
+function noteText({ fallbackEmail, inquiry }: Submission) {
+  return [
+    fallbackEmail,
+    "",
+    `From: ${inquiry.name} (${inquiry.email})`,
+    inquiry.company ? `Company: ${inquiry.company}` : null,
+    "",
+    inquiry.message,
+  ]
+    .filter((line): line is string => line !== null)
+    .join("\n");
+}
 
 function mailtoFor({ fallbackEmail, inquiry }: Submission) {
   const subject = inquiry.company
@@ -24,21 +37,51 @@ function mailtoFor({ fallbackEmail, inquiry }: Submission) {
 }
 
 /** Inquiry form posting to /api/contact; falls back to a pre-filled email when no mail provider is set. */
+const FIELD_ORDER = ["name", "email", "company", "message"] as const;
+
 export function HomeContact({ email }: { email: string }) {
   const [form, setForm] = useState<InquiryInput>(EMPTY);
   const [errors, setErrors] = useState<InquiryFieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState<Submission | null>(null);
+  const [copied, setCopied] = useState(false);
+  const doneRef = useRef<HTMLDivElement>(null);
 
-  const set = (key: keyof InquiryInput) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
+  const set = (key: keyof InquiryInput) => (value: string) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setErrors((errs) => {
+      if (!errs[key]) return errs;
+      const next = { ...errs };
+      delete next[key];
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!done) return;
+    doneRef.current?.focus();
+  }, [done]);
+
+  async function copyText(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+      setSubmitError(`Could not copy automatically. The address is ${email}.`);
+    }
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSubmitError(null);
+    setCopied(false);
     const validation = validateInquiry(form);
     if (!validation.ok) {
       setErrors(validation.errors);
+      const first = FIELD_ORDER.find((key) => validation.errors[key]);
+      if (first) document.getElementById(`pf-${first}`)?.focus();
       return;
     }
     setErrors({});
@@ -76,20 +119,26 @@ export function HomeContact({ email }: { email: string }) {
 
   if (done) {
     return (
-      <div className="pf-form pf-form-done" role="status">
+      <div className="pf-form pf-form-done" role="status" tabIndex={-1} ref={doneRef}>
         <p className="pf-form-title">
           {done.mode === "sent" ? "Sent. Thank you!" : "Almost there."}
         </p>
         <p>
           {done.mode === "sent"
             ? "Your note is on its way. I usually reply within a couple of days."
-            : "One last step: open your email app with the message already written, and hit send."}
+            : "One last step: copy the note, or open your email app with it already written, and hit send."}
         </p>
         {done.mode === "fallback" ? (
-          <a className="pf-button" href={mailtoFor(done)}>
-            open in my email app
-          </a>
+          <div className="pf-form-actions">
+            <button type="button" className="pf-button" onClick={() => void copyText(noteText(done))}>
+              {copied ? "copied" : "copy the note"}
+            </button>
+            <a className="pf-button pf-button-ghost" href={mailtoFor(done)}>
+              open in my email app
+            </a>
+          </div>
         ) : null}
+        {submitError ? <p className="pf-error">{submitError}</p> : null}
         <p className="pf-form-hint">
           Or write to <span className="pf-mono">{done.fallbackEmail}</span>
         </p>
@@ -99,6 +148,7 @@ export function HomeContact({ email }: { email: string }) {
           onClick={() => {
             setDone(null);
             setForm(EMPTY);
+            setCopied(false);
           }}
         >
           write another
@@ -131,7 +181,7 @@ export function HomeContact({ email }: { email: string }) {
           onChange={(e) => set(key)(e.target.value)}
         />
         {error ? (
-          <p id={`${id}-error`} className="pf-error">
+          <p id={`${id}-error`} className="pf-error" role="alert">
             {error}
           </p>
         ) : null}
@@ -160,15 +210,18 @@ export function HomeContact({ email }: { email: string }) {
           onChange={(e) => set("message")(e.target.value)}
         />
         {errors.message ? (
-          <p id="pf-message-error" className="pf-error">
+          <p id="pf-message-error" className="pf-error" role="alert">
             {errors.message}
           </p>
         ) : null}
       </div>
       {submitError ? (
-        <p className="pf-error" role="alert">
-          {submitError}
-        </p>
+        <div className="pf-error-block" role="alert">
+          <p className="pf-error">{submitError}</p>
+          <button type="button" className="pf-link-button" onClick={() => void copyText(email)}>
+            {copied ? "copied" : `copy ${email}`}
+          </button>
+        </div>
       ) : null}
       <button type="submit" className="pf-button" disabled={sending}>
         {sending ? "sending…" : "send it"}

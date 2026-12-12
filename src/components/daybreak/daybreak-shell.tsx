@@ -3,7 +3,14 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Sky, SunriseGlyph } from "@/components/daybreak/daybreak-parts";
 import { clockLabel, type DaybreakChapterRef, daybreakAt } from "@/lib/daybreak";
-import { jumpToChapter, prefersReducedMotion, useAutoScroll, useScrollStages } from "@/lib/use-scroll-stages";
+import {
+  jumpToChapter,
+  prefersReducedMotion,
+  trapTabKey,
+  useAutoScroll,
+  usePrefersReducedMotion,
+  useScrollStages,
+} from "@/lib/use-scroll-stages";
 
 type SheetRow = DaybreakChapterRef & { time: string };
 
@@ -42,6 +49,7 @@ export function DaybreakShell({
   const [playing, setPlaying] = useState(false);
   const [sheetRows, setSheetRows] = useState<SheetRow[] | null>(null);
   const sheetOpen = sheetRows !== null;
+  const reducedMotion = usePrefersReducedMotion();
 
   useScrollStages(rootRef, {
     lead: 0.2,
@@ -119,14 +127,19 @@ export function DaybreakShell({
     const html = document.documentElement;
     const prev = html.style.overflow;
     html.style.overflow = "hidden";
+    const main = rootRef.current?.querySelector<HTMLElement>(".op-main");
+    main?.setAttribute("inert", "");
     firstRowRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeSheet();
+      const sheet = document.getElementById("op-sheet");
+      if (sheet) trapTabKey(sheet, e);
     };
     window.addEventListener("keydown", onKey);
     const btn = sheetBtnRef.current;
     return () => {
       html.style.overflow = prev;
+      main?.removeAttribute("inert");
       window.removeEventListener("keydown", onKey);
       btn?.focus();
     };
@@ -167,24 +180,26 @@ export function DaybreakShell({
         <span className="op-hud-now" aria-live="polite">
           {activeChapter ? activeChapter.title : ""}
         </span>
-        <button
-          type="button"
-          className="op-hud-play"
-          aria-pressed={playing}
-          aria-label={playing ? "Pause the day" : "Play the day"}
-          onClick={() => setPlaying((p) => !p)}
-        >
-          {playing ? (
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <rect x="3.5" y="3" width="3" height="10" rx="1" />
-              <rect x="9.5" y="3" width="3" height="10" rx="1" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M5 3.2v9.6a.8.8 0 0 0 1.2.7l7.4-4.8a.8.8 0 0 0 0-1.4L6.2 2.5A.8.8 0 0 0 5 3.2z" />
-            </svg>
-          )}
-        </button>
+        {reducedMotion ? null : (
+          <button
+            type="button"
+            className="op-hud-play"
+            aria-pressed={playing}
+            aria-label={playing ? "Pause the day" : "Play the day"}
+            onClick={() => setPlaying((p) => !p)}
+          >
+            {playing ? (
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="3.5" y="3" width="3" height="10" rx="1" />
+                <rect x="9.5" y="3" width="3" height="10" rx="1" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M5 3.2v9.6a.8.8 0 0 0 1.2.7l7.4-4.8a.8.8 0 0 0 0-1.4L6.2 2.5A.8.8 0 0 0 5 3.2z" />
+              </svg>
+            )}
+          </button>
+        )}
         <button
           ref={sheetBtnRef}
           type="button"

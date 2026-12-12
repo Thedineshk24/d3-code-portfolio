@@ -16,7 +16,13 @@
   font-family: var(--hm-sans);
   font-weight: 300;
   font-feature-settings: normal;
+  color-scheme: dark;
+  scrollbar-color: rgb(244 239 232 / 0.4) transparent;
+}
+
+.hm[data-tone="light"] {
   color-scheme: light;
+  scrollbar-color: rgb(32 30 31 / 0.35) transparent;
 }
 
 .hm ::selection {
@@ -355,10 +361,13 @@
   pointer-events: none;
 }
 
+.hm-frame[data-hot] {
+  pointer-events: auto;
+}
+
 .hm-frame[data-last] {
   opacity: clamp(0, calc(var(--lp) * 8), 1);
   transform: translateY(calc((1 - clamp(0, calc(var(--lp) * 6), 1)) * 28px));
-  pointer-events: auto;
 }
 
 /* ---------------------------------------------------------------- type */

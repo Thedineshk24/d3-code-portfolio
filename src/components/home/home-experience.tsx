@@ -146,6 +146,7 @@ function Timeline({ entry }: { entry: ExperienceEntry }) {
           {entry.location}
         </p>
       </div>
+      {entry.summaryNote ? <p className="pf-note">{entry.summaryNote}</p> : null}
       <ol>
         {entry.roles.map((role, j) => (
           <li key={role.id} style={{ "--j": j } as Vars}>

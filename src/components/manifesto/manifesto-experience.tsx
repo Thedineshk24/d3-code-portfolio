@@ -9,7 +9,7 @@ import {
   type ManifestoFrame,
 } from "@/data/manifesto";
 import { ArcLamp, MugMark, PlantOnStool, RubberDuck } from "@/components/manifesto/manifesto-art";
-import { jumpToChapter, useAutoScroll, useScrollStages } from "@/lib/use-scroll-stages";
+import { jumpToChapter, trapTabKey, useAutoScroll, usePrefersReducedMotion, useScrollStages } from "@/lib/use-scroll-stages";
 
 /** Scroll distance (in vh) each frame occupies. */
 const FRAME_VH = 110;
@@ -268,6 +268,7 @@ export function ManifestoExperience() {
   const [active, setActive] = useState<Active>(HERO_ACTIVE);
   const [watching, setWatching] = useState(false);
   const [indexOpen, setIndexOpen] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
   const progressRef = useRef<HTMLDivElement>(null);
 
   /* Scroll engine: --p on chapters, --lp on frames; counters and typing are driven here. */
@@ -355,14 +356,19 @@ export function ManifestoExperience() {
     const html = document.documentElement;
     const prev = html.style.overflow;
     html.style.overflow = "hidden";
+    const main = rootRef.current?.querySelector<HTMLElement>("main");
+    main?.setAttribute("inert", "");
     firstIndexLinkRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setIndexOpen(false);
+      const index = document.getElementById("hm-index");
+      if (index) trapTabKey(index, e);
     };
     window.addEventListener("keydown", onKey);
     const btn = indexBtnRef.current;
     return () => {
       html.style.overflow = prev;
+      main?.removeAttribute("inert");
       window.removeEventListener("keydown", onKey);
       btn?.focus();
     };
@@ -395,9 +401,11 @@ export function ManifestoExperience() {
           {active.heading}
         </p>
         <div className="hm-hud-actions">
-          <button type="button" className="hm-hud-watch" aria-pressed={watching} onClick={() => setWatching((w) => !w)}>
-            {watching ? "pause" : "watch"}
-          </button>
+          {reducedMotion ? null : (
+            <button type="button" className="hm-hud-watch" aria-pressed={watching} onClick={() => setWatching((w) => !w)}>
+              {watching ? "pause" : "watch"}
+            </button>
+          )}
           <button
             ref={indexBtnRef}
             type="button"
@@ -446,7 +454,7 @@ export function ManifestoExperience() {
           <div className="hm-index-foot">
             <Link href="/">← portfolio</Link>
             <button type="button" onClick={() => setIndexOpen(false)}>
-              close ×
+              close
             </button>
           </div>
         </div>

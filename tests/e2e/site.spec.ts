@@ -55,6 +55,66 @@ test.describe("homepage (dinesh.md)", () => {
     const link = page.getByRole("link", { name: "open in my email app" });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute("href", /^mailto:thedineshk24@gmail\.com\?subject=/);
+    await expect(page.getByRole("button", { name: "copy the note" })).toBeVisible();
+  });
+
+  test("a direct #contact link lands on the form", async ({ page }) => {
+    await page.goto("/#contact");
+    await expect(page.getByRole("button", { name: "send it" })).toBeInViewport();
+  });
+
+  test("empty submit focuses the first invalid field", async ({ page }) => {
+    await page.goto("/#contact");
+    const form = page.locator("form.pf-form");
+    await form.getByRole("button", { name: "send it" }).click();
+    await expect(form.getByLabel("your name")).toBeFocused();
+    await expect(form.getByText("Name must be at least 2 characters.")).toBeVisible();
+    await form.getByLabel("your name").fill("Al");
+    await expect(form.getByText("Name must be at least 2 characters.")).toHaveCount(0);
+  });
+
+  test("a failed send still offers the address to copy", async ({ page }) => {
+    await page.route("**/api/contact", (route) => route.abort());
+    await page.goto("/#contact");
+    const form = page.locator("form.pf-form");
+    await form.getByLabel("your name").fill("Test Visitor");
+    await form.getByLabel("email").fill("visitor@example.test");
+    await form.getByLabel("what are we building?").fill("Testing a dropped request.");
+    await form.getByRole("button", { name: "send it" }).click();
+    await expect(page.locator(".pf-error-block")).toContainText("thedineshk24@gmail.com");
+    await expect(page.getByRole("button", { name: "copy thedineshk24@gmail.com" })).toBeVisible();
+  });
+
+  test("keyboard focus stays inside the chapters sheet", async ({ page }) => {
+    await page.goto("/");
+    const chapters = page.getByRole("button", { name: "chapters" });
+    await chapters.click();
+    for (let i = 0; i < 16; i++) await page.keyboard.press("Tab");
+    const inside = await page.evaluate(() => document.getElementById("op-sheet")?.contains(document.activeElement) ?? false);
+    expect(inside).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(chapters).toBeFocused();
+  });
+
+  test("the project on stage can be clicked", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "chapters" }).click();
+    await page.getByRole("navigation", { name: "Chapters" }).getByRole("link", { name: /selected work/ }).click();
+    await expect(page.getByText("Nine things I’m proud of.")).toBeVisible();
+    await expect.poll(async () =>
+      page.evaluate(() => {
+        const frame = document.querySelector("#work .op-frame[data-hot]");
+        return frame ? getComputedStyle(frame).pointerEvents : "missing";
+      }),
+    ).toBe("auto");
+  });
+
+  test("reduced motion hides auto-scroll and still shows the cover", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Dinesh Katariya" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play the day" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "chapters" })).toBeVisible();
   });
 });
 
