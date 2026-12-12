@@ -57,8 +57,10 @@
   transition: transform 160ms var(--op-ease), background 200ms ease;
 }
 
-.pf-button:hover {
-  background: #2e2b52;
+@media (hover: hover) and (pointer: fine) {
+  .pf-button:hover {
+    background: #2e2b52;
+  }
 }
 
 .pf-button:active {
@@ -429,8 +431,10 @@
   text-decoration: none;
 }
 
-.pf-indie h3 a:hover {
-  color: #d9452f;
+@media (hover: hover) and (pointer: fine) {
+  .pf-indie h3 a:hover {
+    color: #d9452f;
+  }
 }
 
 .pf-indie .pf-highlight {
@@ -616,8 +620,10 @@
   text-underline-offset: 3px;
 }
 
-.pf-more a:hover {
-  color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .pf-more a:hover {
+    color: var(--accent);
+  }
 }
 
 .pf-form {

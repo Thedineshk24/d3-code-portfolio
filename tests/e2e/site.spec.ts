@@ -77,10 +77,38 @@ test.describe("long-form pages", () => {
     expect(box?.height ?? 0).toBeGreaterThan(0);
   });
 
-  test("DINESH.md loads", async ({ page }) => {
+});
+
+test.describe("navigation between pages", () => {
+  test("the HUD switcher moves between both pages and lands at the top", async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto("/manifesto");
-    await expect(page.getByRole("heading", { level: 1, name: "DINESH.md" })).toBeVisible();
+    await page.goto("/");
+    const pages = page.getByRole("navigation", { name: "Pages" });
+    await expect(pages.getByRole("link", { name: /dinesh\.md/ })).toHaveAttribute("aria-current", "page");
+
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" }));
+    await pages.getByRole("link", { name: "optimist.md" }).click();
+    await expect(page).toHaveURL(/\/optimism$/);
+    await expect(page.getByRole("heading", { level: 1, name: "optimist.md" })).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+    await pages.getByRole("link", { name: "dinesh.md" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Dinesh Katariya" })).toBeVisible();
     expect(errors).toEqual([]);
+  });
+
+  test("the chapters sheet lists every page", async ({ page }) => {
+    await page.goto("/optimism");
+    await page.getByRole("button", { name: "chapters" }).click();
+    const sheet = page.getByRole("navigation", { name: "Chapters" });
+    await expect(sheet.getByRole("link", { name: /optimist\.md/ })).toHaveAttribute("aria-current", "page");
+    await sheet.getByRole("link", { name: /dinesh\.md/ }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("the removed /manifesto route redirects to optimist.md", async ({ page }) => {
+    await page.goto("/manifesto");
+    await expect(page).toHaveURL(/\/optimism$/);
   });
 });

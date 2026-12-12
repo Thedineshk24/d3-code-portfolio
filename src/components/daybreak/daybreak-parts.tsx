@@ -47,7 +47,13 @@ export function RiseLines({
   );
 }
 
-/** One photograph and its beat. The box has an aspect ratio so `fill` cannot collapse. */
+/* Portrait frames render at most 51vh wide (68vh × 3/4), never 720px: see `.op-still` in daybreak.css. */
+const STILL_SIZES: Record<Still["shape"], string> = {
+  landscape: "(max-width: 700px) 92vw, 720px",
+  portrait: "(max-width: 700px) 92vw, 51vh",
+};
+
+/** A photo with an optional caption. The wrapper's aspect ratio keeps the `fill` image from collapsing to zero height. */
 export function StillFrame({ still }: { still: Still }) {
   return (
     <figure
@@ -66,9 +72,8 @@ export function StillFrame({ still }: { still: Still }) {
           src={still.src}
           alt={still.alt}
           fill
-          sizes="(max-width: 700px) 92vw, 720px"
+          sizes={STILL_SIZES[still.shape]}
           placeholder="blur"
-          preload={still.priority === true}
         />
       </div>
       {still.caption ? (

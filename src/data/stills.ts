@@ -14,14 +14,12 @@ export type Still = {
   id: string;
   src: StaticImageData;
   alt: string;
-  /** Fraunces beat. Omit when the line would restate the picture. */
+  /** Display-font caption. Omit when it would only restate the picture. */
   caption?: string;
   /** Mono place line. Omit when that place is already printed in the photo. */
   label?: string;
   shape: StillShape;
   focus: { wide: string; tall: string };
-  /** Opening river frame only. Mapped to next/image `preload` (priority is deprecated in Next 16). */
-  priority?: boolean;
 };
 
 /** Aspect ratio of the positioned box around a `fill` image. Keeps reduced-motion stacks from collapsing. */
@@ -34,7 +32,7 @@ export const stills = {
     id: "room",
     src: roomPhoto,
     alt: "Dinesh standing in front of a pink event board, holding a small rainbow star, with large white letters and yellow brackets in the foreground.",
-    caption: "in the room, not the thread.",
+    caption: "offline, for once.",
     shape: "landscape",
     focus: { wide: "center 40%", tall: "center 35%" },
   },
@@ -42,7 +40,7 @@ export const stills = {
     id: "letters",
     src: lettersPhoto,
     alt: "Dinesh standing behind large white three-dimensional letters on a red carpet, in front of a cobalt wall and a geometric bird.",
-    caption: "where the claim is physical.",
+    caption: "still showing up.",
     shape: "portrait",
     focus: { wide: "center 32%", tall: "center 42%" },
   },
@@ -50,7 +48,7 @@ export const stills = {
     id: "tickets",
     src: bridgePhoto,
     alt: "Dinesh standing on a rock beside a shallow mountain stream, one hand in his pocket, with a wooden railing and a green hillside behind him.",
-    caption: "between tickets",
+    caption: "between tickets.",
     shape: "portrait",
     focus: { wide: "28% 40%", tall: "center 48%" },
   },
@@ -58,7 +56,7 @@ export const stills = {
     id: "quiet",
     src: lakePhoto,
     alt: "Dinesh crouching on a grassy bank beside a clear high lake, with bare brown mountains across the water.",
-    caption: "the quiet part",
+    caption: "no notifications up here.",
     shape: "portrait",
     focus: { wide: "center 78%", tall: "center 68%" },
   },
@@ -69,7 +67,6 @@ export const stills = {
     caption: "before the argument.",
     shape: "portrait",
     focus: { wide: "center 76%", tall: "center 64%" },
-    priority: true,
   },
   compound: {
     id: "compound",

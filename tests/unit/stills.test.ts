@@ -32,9 +32,11 @@ describe("story stills", () => {
     }
   });
 
-  it("preloads only the opening river frame", () => {
-    const eager = records.filter((still) => still.priority);
-    expect(eager.map((still) => still.id)).toEqual(["river"]);
+  it("leaves every still lazy, since none sits above the fold", () => {
+    for (const still of records) {
+      expect(still).not.toHaveProperty("priority");
+      expect(still).not.toHaveProperty("preload");
+    }
   });
 
   it("maps shape to a non-zero aspect ratio the fill box can use", () => {

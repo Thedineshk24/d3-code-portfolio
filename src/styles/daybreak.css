@@ -25,6 +25,7 @@
   --op-radius: 28px;
   --op-gutter: clamp(16px, 5vw, 72px);
   --op-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --op-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* sky defaults (overwritten from scroll) */
   --sky-top: #0d0b2b;
@@ -49,7 +50,7 @@
 
   position: relative;
   min-height: 100vh;
-  background: var(--sky-top);
+  background: #0d0b2b;
   color: var(--text);
   font-family: var(--op-ui);
   font-feature-settings: normal;
@@ -175,16 +176,17 @@
 .op-sun {
   position: fixed;
   z-index: 1;
-  left: calc(var(--sun-x) * 1%);
-  bottom: calc(var(--sun-y) * 1vh);
-  width: calc(var(--sun-size) * 1vmin);
+  /* Fixed box, moved and sized with transform only: scrolling never re-lays it out. */
+  left: 0;
+  bottom: 0;
+  width: 26vmin;
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle, #fff6d8 0 28%, var(--sun-color) 66%);
   box-shadow:
     0 0 40px 12px color-mix(in srgb, var(--sun-color) 40%, transparent),
     0 0 120px 50px color-mix(in srgb, var(--sun-color) 16%, transparent);
-  transform: translate(-50%, 50%);
+  transform: translate(calc(var(--sun-x) * 1vw - 50%), calc(var(--sun-y) * -1vh + 50%)) scale(calc(var(--sun-size) / 26));
   pointer-events: none;
 }
 
@@ -239,7 +241,7 @@
   align-items: center;
   gap: 10px;
   max-width: calc(100vw - 32px);
-  padding: 6px 6px 6px 16px;
+  padding: 6px;
   border: 1px solid var(--chip-border);
   border-radius: 999px;
   background: var(--chip-bg);
@@ -250,15 +252,42 @@
   transition: background 700ms ease, border-color 700ms ease;
 }
 
-.op-hud-brand {
+.op-hud-pages {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.op-hud-page {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  text-decoration: none;
-  font-weight: 700;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--text-soft) !important;
   font-size: 14px;
+  font-weight: 600;
   letter-spacing: -0.01em;
+  text-decoration: none;
   white-space: nowrap;
+  transition: transform 160ms var(--op-ease), background-color 200ms ease, color 200ms ease;
+}
+
+.op-hud-page[aria-current="page"] {
+  color: var(--text) !important;
+  font-weight: 700;
+}
+
+.op-hud-page:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .op-hud-page:hover {
+    background: var(--chip-border);
+    color: var(--text) !important;
+  }
 }
 
 .op-hud-glyph {
@@ -289,6 +318,7 @@
 }
 
 .op-hud-play {
+  flex: none;
   display: grid;
   place-items: center;
   width: 34px;
@@ -305,13 +335,20 @@
   fill: currentColor;
 }
 
-.op-hud-play:hover,
 .op-hud-play[aria-pressed="true"] {
   background: var(--op-sun);
   color: var(--op-ink);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .op-hud-play:hover {
+    background: var(--op-sun);
+    color: var(--op-ink);
+  }
+}
+
 .op-hud-chapters {
+  flex: none;
   border: 0;
   border-radius: 999px;
   padding: 8px 16px;
@@ -337,12 +374,13 @@
   background: rgb(13 11 43 / 0.4);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 400ms ease;
+  transition: opacity 200ms ease;
 }
 
 .op-scrim[data-open="true"] {
   opacity: 1;
   pointer-events: auto;
+  transition-duration: 300ms;
 }
 
 .op-sheet {
@@ -359,11 +397,13 @@
   color: var(--op-ink);
   box-shadow: 0 -20px 60px -20px rgb(13 11 43 / 0.5);
   transform: translate(-50%, 105%);
-  transition: transform 520ms var(--op-ease);
+  /* Closing: quick. The open state below sets the slower entrance. */
+  transition: transform 260ms var(--op-ease-drawer);
 }
 
 .op-sheet[data-open="true"] {
   transform: translate(-50%, 0);
+  transition-duration: 480ms;
 }
 
 .op-sheet-handle {
@@ -412,9 +452,15 @@
   transition: background 200ms ease;
 }
 
-.op-sheet li a:hover,
-.op-sheet li a:focus-visible {
+.op-sheet li a:focus-visible,
+.op-sheet li a:active {
   background: rgb(255 197 61 / 0.3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .op-sheet li a:hover {
+    background: rgb(255 197 61 / 0.3);
+  }
 }
 
 .op-sheet li a[aria-current="true"] {
@@ -442,19 +488,78 @@
   color: #d9452f;
 }
 
-.op-sheet-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
+.op-sheet-pages {
   margin-top: 14px;
-  padding: 14px 12px 0;
+  padding-top: 14px;
   border-top: 1px solid rgb(28 26 53 / 0.1);
+}
+
+.op-sheet-pages-title {
+  margin: 0 12px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(28 26 53 / 0.6);
+}
+
+.op-sheet-pages ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.op-sheet-pages li a {
+  /* Same specificity as the chapter rows above, so this later rule wins. */
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 4px 14px;
+  padding: 12px;
+  border-radius: 16px;
+  text-decoration: none;
+  transition: background-color 200ms ease;
+}
+
+.op-sheet-pages li a:focus-visible,
+.op-sheet-pages li a:active {
+  background: rgb(255 197 61 / 0.3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .op-sheet-pages li a:hover {
+    background: rgb(255 197 61 / 0.3);
+  }
+}
+
+.op-sheet-pages-file {
+  min-width: 11ch;
+  font-family: var(--op-mono);
   font-size: 14px;
   font-weight: 600;
 }
 
-.op-sheet-links a {
-  text-underline-offset: 3px;
+.op-sheet-pages-blurb {
+  color: rgb(28 26 53 / 0.66);
+  font-size: 14px;
+}
+
+.op-sheet-pages-go {
+  color: rgb(28 26 53 / 0.5);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .op-sheet-pages li a {
+  /* Same specificity as the chapter rows above, so this later rule wins. */
+    grid-template-columns: 1fr auto;
+  }
+
+  .op-sheet-pages-blurb {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 /* --------------------------------------------------------------- chapters */
@@ -630,10 +735,20 @@
   transition: transform 200ms var(--op-ease), background 200ms ease;
 }
 
-.op-chip-link:hover {
-  background: var(--op-sun);
-  color: var(--op-ink);
-  transform: translateY(-2px);
+.op-chip-link:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .op-chip-link:hover {
+    background: var(--op-sun);
+    color: var(--op-ink);
+    transform: translateY(-2px);
+  }
+
+  .op-chip-link:hover:active {
+    transform: translateY(-2px) scale(0.97);
+  }
 }
 
 /* ----------------------------------------------------------------- turns */
@@ -1056,6 +1171,27 @@
 
 /* ---------------------------------------------------------------- mobile */
 
+/* Page links and controls win over the clock when space runs out; the clock is decorative. */
+@media (max-width: 440px) {
+  .op-hud-clock {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .op-hud {
+    gap: 4px !important;
+  }
+
+  .op-hud-page {
+    padding: 0 8px !important;
+  }
+
+  .op-hud-chapters {
+    padding-inline: 12px;
+  }
+}
+
 @media (max-width: 720px) {
   .op-hud {
     gap: 8px;
@@ -1069,6 +1205,10 @@
 
   .op-hud-sep {
     display: none;
+  }
+
+  .op-hud-page {
+    padding: 0 10px;
   }
 
   .op-hills {
@@ -1169,7 +1309,8 @@
   .op *::before,
   .op *::after {
     animation: none !important;
-    transition: none !important;
+    /* Fewer, gentler animations, not zero: fades and colour changes stay, movement goes. */
+    transition-property: opacity, color, background-color, border-color !important;
   }
 
   .op-chapter {
@@ -1178,6 +1319,7 @@
 
   .op-cover {
     height: 100vh !important;
+    height: 100svh !important;
   }
 
   .op-chapter:not(.op-cover) .op-stage {

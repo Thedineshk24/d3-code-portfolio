@@ -317,8 +317,7 @@ function Contact() {
           ))}
         </ul>
         <p className="pf-more">
-          more of me, in long form:{" "}
-          <Link href="/manifesto">DINESH.md</Link> · <Link href="/optimism">optimist.md</Link>
+          more of me, in long form: <Link href="/optimism">optimist.md</Link>
         </p>
       </div>
       <HomeContact email={portfolioOwner.email} />
@@ -339,12 +338,6 @@ export function HomeExperience() {
     <DaybreakShell
       file={homeMeta.file}
       chapters={homeChapters}
-      hudLinks={
-        <>
-          <Link href="/manifesto">DINESH.md</Link>
-          <Link href="/optimism">optimist.md</Link>
-        </>
-      }
     >
       <Cover />
 

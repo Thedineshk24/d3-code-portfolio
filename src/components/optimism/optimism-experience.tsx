@@ -125,10 +125,7 @@ function Frame({ frame }: { frame: OptimismFrame }) {
           <p className="op-note">{frame.note}</p>
           <div className="op-links">
             <Link className="op-chip op-chip-link" href="/">
-              ← portfolio
-            </Link>
-            <Link className="op-chip op-chip-link" href="/manifesto">
-              read DINESH.md →
+              ← back to the portfolio
             </Link>
           </div>
         </div>

@@ -3,7 +3,7 @@
 import { type RefObject, useEffect, useRef } from "react";
 
 /**
- * Scroll engine for the sticky "stage" pages (/manifesto, /optimism).
+ * Scroll engine for the sticky "stage" pages (/ and /optimism).
  *
  * Markup contract, inside `rootRef`:
  * - `[data-chapter="<id>"]` — a tall section whose first child is a sticky 100vh stage.
@@ -63,10 +63,13 @@ export function useScrollStages(rootRef: RefObject<HTMLElement | null>, handlers
       const mid = vh / 2;
       let current = chapters[0]?.id ?? "";
 
-      for (const c of chapters) {
-        const r = c.el.getBoundingClientRect();
+      /* Measure every chapter before writing any style: a read after a write forces layout. */
+      const measured = chapters.map((c) => ({ c, r: c.el.getBoundingClientRect() }));
+      const max = document.documentElement.scrollHeight - vh;
+
+      measured.forEach(({ c, r }) => {
         if (r.top <= mid && r.bottom > mid) current = c.id;
-        if (reduced || r.bottom < -vh || r.top > vh * 2) continue;
+        if (reduced || r.bottom < -vh || r.top > vh * 2) return;
 
         const p = clamp01(-r.top / Math.max(1, r.height - vh));
         c.el.style.setProperty("--p", p.toFixed(4));
@@ -77,14 +80,13 @@ export function useScrollStages(rootRef: RefObject<HTMLElement | null>, handlers
           f.style.setProperty("--lp", lp.toFixed(4));
           handlersRef.current.onFrame?.(f, lp);
         });
-      }
+      });
 
       if (current !== lastId) {
         lastId = current;
         handlersRef.current.onActive?.(current);
       }
 
-      const max = document.documentElement.scrollHeight - vh;
       const total = max > 0 ? clamp01(window.scrollY / max) : 0;
       if (Math.abs(total - lastProgress) > 0.0005) {
         lastProgress = total;

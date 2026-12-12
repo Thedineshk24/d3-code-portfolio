@@ -1,15 +1,21 @@
 @import "tailwindcss";
 
 /*
- * Site-wide base. Each page brings its own design system:
- * - Daybreak (src/styles/daybreak.css) for / and /optimism
- * - DINESH.md (src/app/manifesto/manifesto.css) for /manifesto
+ * Site-wide base. Both pages (/ and /optimism) use the Daybreak design system in
+ * src/styles/daybreak.css.
  */
 
 html {
   background-color: #0d0b2b;
   color: #fff8ec;
   scroll-behavior: smooth;
+  /* Every pressable element has its own :active state, so drop the browser's tap flash. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button {
+  touch-action: manipulation;
 }
 
 body {

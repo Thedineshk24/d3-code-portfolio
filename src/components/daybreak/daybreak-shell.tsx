@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Sky, SunriseGlyph } from "@/components/daybreak/daybreak-parts";
+import { sitePages } from "@/data/site";
 import { clockLabel, type DaybreakChapterRef, daybreakAt } from "@/lib/daybreak";
 import { jumpToChapter, prefersReducedMotion, useAutoScroll, useScrollStages } from "@/lib/use-scroll-stages";
 
@@ -9,8 +11,8 @@ type SheetRow = DaybreakChapterRef & { time: string };
 
 /**
  * Page frame for the Daybreak design system: the sky that follows scroll, the floating HUD with
- * its clock, the "play the day" auto-scroll, and the chapters sheet. Children are the cover and
- * chapters (`[data-chapter]` sections).
+ * its clock and page switcher, the "play the day" auto-scroll, and the chapters sheet (which
+ * also lists every page). Children are the cover and chapters (`[data-chapter]` sections).
  */
 export function DaybreakShell({
   file,
@@ -19,7 +21,6 @@ export function DaybreakShell({
   dayStartMinutes = 4 * 60 + 30,
   dayLengthMinutes = 16 * 60,
   onFrame,
-  hudLinks,
   children,
 }: {
   file: string;
@@ -28,11 +29,11 @@ export function DaybreakShell({
   dayStartMinutes?: number;
   dayLengthMinutes?: number;
   onFrame?: (frame: HTMLElement, lp: number) => void;
-  /** Extra links in the chapters sheet footer. */
-  hudLinks?: ReactNode;
   children: ReactNode;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const skyRef = useRef<HTMLDivElement>(null);
+  const hudRef = useRef<HTMLElement>(null);
   const clockRef = useRef<HTMLSpanElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const sheetBtnRef = useRef<HTMLButtonElement>(null);
@@ -40,18 +41,23 @@ export function DaybreakShell({
   const [tone, setTone] = useState<"light" | "dark">("dark");
   const [activeId, setActiveId] = useState("top");
   const [playing, setPlaying] = useState(false);
-  const [sheetRows, setSheetRows] = useState<SheetRow[] | null>(null);
-  const sheetOpen = sheetRows !== null;
+  /* Rows outlive the open state so the sheet keeps its content while it slides away. */
+  const [sheetRows, setSheetRows] = useState<SheetRow[]>([]);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   useScrollStages(rootRef, {
     lead: 0.2,
     onFrame,
     onActive: setActiveId,
     onProgress: (t) => {
-      const root = rootRef.current;
-      if (!root) return;
+      /*
+       * The sky variables go on the sky's own wrapper, not the page root: custom properties
+       * inherit, so writing them on the root restyles every element on the page each frame.
+       */
+      const sky = skyRef.current;
+      if (!sky) return;
       const d = daybreakAt(t);
-      const s = root.style;
+      const s = sky.style;
       s.setProperty("--sky-top", d.top);
       s.setProperty("--sky-bot", d.bot);
       s.setProperty("--hill-far", d.far);
@@ -63,6 +69,7 @@ export function DaybreakShell({
       s.setProperty("--sun-color", d.sunColor);
       s.setProperty("--stars", d.stars.toFixed(3));
       s.setProperty("--clouds", d.clouds.toFixed(3));
+      hudRef.current?.style.setProperty("--sky-top", d.top);
       setTone(d.tone);
       if (clockRef.current) clockRef.current.textContent = clockLabel(t, dayStartMinutes, dayLengthMinutes);
     },
@@ -106,13 +113,14 @@ export function DaybreakShell({
       return clockLabel(t, dayStartMinutes, dayLengthMinutes);
     };
     setPlaying(false);
+    setSheetOpen(true);
     setSheetRows([
       { id: "top", title: coverLabel, time: timeOf("top") },
       ...chapters.map((c) => ({ ...c, time: timeOf(c.id) })),
     ]);
   }, [chapters, coverLabel, dayStartMinutes, dayLengthMinutes]);
 
-  const closeSheet = useCallback(() => setSheetRows(null), []);
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
 
   useEffect(() => {
     if (!sheetOpen) return;
@@ -145,21 +153,36 @@ export function DaybreakShell({
 
   return (
     <div ref={rootRef} className="op" data-tone={tone}>
-      <Sky />
-      <div ref={glowRef} className="op-glow" aria-hidden="true" />
+      <div ref={skyRef} className="op-backdrop">
+        <Sky />
+        <div ref={glowRef} className="op-glow" aria-hidden="true" />
+      </div>
 
-      <header className="op-hud">
-        <a
-          className="op-hud-brand"
-          href="#top"
-          onClick={(e) => {
-            e.preventDefault();
-            jump("top");
-          }}
-        >
-          <SunriseGlyph className="op-hud-glyph" />
-          <span className="op-hud-file">{file}.md</span>
-        </a>
+      <header ref={hudRef} className="op-hud">
+        <nav className="op-hud-pages" aria-label="Pages">
+          {sitePages.map((page) =>
+            page.file === file ? (
+              <a
+                key={page.href}
+                className="op-hud-page"
+                href="#top"
+                aria-current="page"
+                aria-label={`${file}.md, back to the top`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  jump("top");
+                }}
+              >
+                <SunriseGlyph className="op-hud-glyph" />
+                <span className="op-hud-file">{file}.md</span>
+              </a>
+            ) : (
+              <Link key={page.href} className="op-hud-page" href={page.href}>
+                {page.file}.md
+              </Link>
+            ),
+          )}
+        </nav>
         <span className="op-hud-sep" aria-hidden="true" />
         <span className="op-hud-clock" ref={clockRef} aria-hidden="true">
           {clockLabel(0, dayStartMinutes, dayLengthMinutes)}
@@ -207,7 +230,7 @@ export function DaybreakShell({
           </button>
         </div>
         <ol>
-          {(sheetRows ?? []).map((row, i) => (
+          {sheetRows.map((row, i) => (
             <li key={row.id}>
               <a
                 ref={i === 0 ? firstRowRef : undefined}
@@ -226,7 +249,33 @@ export function DaybreakShell({
             </li>
           ))}
         </ol>
-        {hudLinks ? <div className="op-sheet-links">{hudLinks}</div> : null}
+        <div className="op-sheet-pages">
+          <p className="op-sheet-pages-title">pages</p>
+          <ul>
+            {sitePages.map((page) => {
+              const here = page.file === file;
+              return (
+                <li key={page.href}>
+                  <Link
+                    href={page.href}
+                    aria-current={here ? "page" : undefined}
+                    onClick={(e) => {
+                      if (!here) return;
+                      e.preventDefault();
+                      jump("top");
+                    }}
+                  >
+                    <span className="op-sheet-pages-file">{page.file}.md</span>
+                    <span className="op-sheet-pages-blurb">{page.blurb}</span>
+                    <span className="op-sheet-pages-go" aria-hidden="true">
+                      {here ? "you’re here" : "→"}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </nav>
 
       <main className="op-main">{children}</main>
