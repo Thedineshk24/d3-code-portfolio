@@ -5,11 +5,13 @@ import {
   DaybreakChapter,
   Rich,
   RiseLines,
+  StillFrame,
   SunriseGlyph,
   type Vars,
 } from "@/components/daybreak/daybreak-parts";
 import { DaybreakShell } from "@/components/daybreak/daybreak-shell";
 import { optimismChapters, optimismMeta, type OptimismFrame } from "@/data/optimism";
+import { stills } from "@/data/stills";
 
 const COVER_VH = 170;
 
@@ -113,6 +115,8 @@ function Frame({ frame }: { frame: OptimismFrame }) {
           </ul>
         </div>
       );
+    case "still":
+      return <StillFrame still={stills[frame.id]} />;
     case "signoff":
       return (
         <div className="op-signoff">
