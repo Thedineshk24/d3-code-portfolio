@@ -15,6 +15,9 @@
   --op-sky: #a9dcf0;
   --op-leaf: #2e9c6c;
   --op-lilac: #d9c8ff;
+  /* Muted ink on paper. 0.72 clears 4.5:1 on --op-paper at 12px; 0.6 does not. */
+  --op-ink-muted: rgb(28 26 53 / 0.72);
+  --op-danger: #b4332a;
 
   /* type */
   --op-display: var(--op-font-display), Georgia, serif;
@@ -55,11 +58,14 @@
   font-feature-settings: normal;
   transition: color 700ms ease;
   color-scheme: light;
+  scrollbar-color: rgb(28 26 53 / 0.35) transparent;
 }
 
 .op[data-tone="dark"] {
+  color-scheme: dark;
+  scrollbar-color: rgb(255 248 236 / 0.4) transparent;
   --text: var(--op-paper);
-  --text-soft: rgb(255 248 236 / 0.7);
+  --text-soft: rgb(255 248 236 / 0.86);
   --accent: #ffd34d;
   --hl: rgb(255 197 61 / 0.55);
   --hl-from: 86%;
@@ -234,7 +240,8 @@
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 14px);
   left: 50%;
-  z-index: 50;
+  /* Above the chapter scrim, so the same button that opened the sheet can close it. */
+  z-index: 70;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -381,7 +388,7 @@
   margin-bottom: 8px;
   font-size: 13px;
   font-weight: 600;
-  color: rgb(28 26 53 / 0.6);
+  color: var(--op-ink-muted);
 }
 
 .op-sheet-head p {
@@ -426,7 +433,7 @@
   width: 6.5em;
   font-family: var(--op-mono);
   font-size: 12px;
-  color: rgb(28 26 53 / 0.6);
+  color: var(--op-ink-muted);
 }
 
 .op-sheet-label {
@@ -515,10 +522,13 @@
   pointer-events: none;
 }
 
+.op-frame[data-hot] {
+  pointer-events: auto;
+}
+
 .op-frame[data-last] {
   opacity: clamp(0, calc(var(--lp) * 8), 1);
   transform: none;
-  pointer-events: auto;
 }
 
 /* ------------------------------------------------------------------ type */
@@ -619,8 +629,13 @@
   border-radius: 999px;
   background: var(--chip-bg);
   font-family: var(--op-ui);
+  max-width: 100%;
   font-size: 14px;
   font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  justify-content: center;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -793,7 +808,34 @@
 
 .op-card-glyph {
   width: 30px;
-  color: #f5a524;
+  color: var(--op-sun);
+}
+
+.op-checklist-stop li span {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--op-coral);
+}
+
+.op-term-body {
+  display: grid;
+  gap: 8px;
+  font-family: var(--op-mono);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.op-term-body p {
+  margin: 0;
+  min-height: 1.5em;
+}
+
+.op-caret {
+  display: block;
+  width: 0.55em;
+  height: 1.05em;
+  background: var(--op-sun);
+  justify-self: start;
 }
 
 .op-checklist ul {
@@ -1063,8 +1105,13 @@
   }
 
   .op-hud-file,
-  .op-hud-now {
+  .op-hud-clock {
     display: none;
+  }
+
+  .op-hud-now {
+    display: block;
+    max-width: 16ch;
   }
 
   .op-hud-sep {

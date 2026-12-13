@@ -6,7 +6,7 @@ export const experienceEntries: readonly ExperienceEntry[] = [
     organization: "Docthub",
     track: "Engineering Leadership",
     location: "Ahmedabad, Gujarat, India",
-    totalSpan: "4 years 3 months",
+    totalSpan: "since March 2021",
     summaryNote:
       "Sep 2021 – Sep 2022 break: Focused on health recovery while contributing to OneAuth (Solana frontend + light backend) and independent freelance projects before rejoining Docthub.",
     roles: [

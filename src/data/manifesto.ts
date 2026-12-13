@@ -1,7 +1,11 @@
 /**
  * Content for the /manifesto route (DINESH.md).
  *
- * Text markup: wrap a phrase in *asterisks* to render it in the italic serif accent.
+ * Painted with the shared Daybreak shell, the same type, sky, and chapters HUD as
+ * / and /optimism. Per-chapter bg, fg, accent, tone, floor, and paper stay with the
+ * copy and are not applied, so the day stays one continuous sky.
+ *
+ * Text markup: wrap a phrase in *asterisks* to render it in the italic accent.
  * Every chapter is a sticky full-screen stage; each frame takes roughly one viewport
  * of scroll and is revealed by scroll progress.
  */
@@ -19,9 +23,9 @@ export type ManifestoFrame =
 
 export type ManifestoChapter = {
   id: string;
-  /** Markdown-style heading shown in the HUD breadcrumb. */
+  /** Original markdown heading. The visible title is `label`. */
   heading: string;
-  /** Short label for the index menu. */
+  /** Short label for the chapters sheet and the HUD. */
   label: string;
   bg: string;
   fg: string;

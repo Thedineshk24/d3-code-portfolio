@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
 /**
  * Scroll engine for the sticky "stage" pages (/manifesto, /optimism).
@@ -28,6 +28,38 @@ const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 
 export function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** True after mount when the reader has asked for reduced motion. Stays false on the server. */
+export function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return reduced;
+}
+
+/** Keeps Tab inside an open sheet. Shift-Tab on the first control wraps to the last, and the reverse. */
+export function trapTabKey(container: HTMLElement, event: KeyboardEvent) {
+  if (event.key !== "Tab") return;
+  const items = [...container.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input, textarea, select")].filter(
+    (el) => !el.hasAttribute("disabled"),
+  );
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!first || !last) return;
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || !container.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 export function useScrollStages(rootRef: RefObject<HTMLElement | null>, handlers: ScrollStageHandlers) {
@@ -73,8 +105,13 @@ export function useScrollStages(rootRef: RefObject<HTMLElement | null>, handlers
 
         const n = c.frames.length;
         c.frames.forEach((f, i) => {
-          const lp = clamp01(p * n - i + lead);
+          const raw = p * n - i + lead;
+          const lp = clamp01(raw);
           f.style.setProperty("--lp", lp.toFixed(4));
+          // Overlap the handoff so a fading frame never sits there with its links dead.
+          const hot = raw > 0.02 && raw < 1.2;
+          if (hot) f.setAttribute("data-hot", "");
+          else f.removeAttribute("data-hot");
           handlersRef.current.onFrame?.(f, lp);
         });
       }
@@ -120,6 +157,10 @@ export function useAutoScroll(active: boolean, onStop: () => void, viewportsPerS
 
   useEffect(() => {
     if (!active) return;
+    if (prefersReducedMotion()) {
+      stopRef.current();
+      return;
+    }
     let raf = 0;
     let last = performance.now();
     let pos = window.scrollY;

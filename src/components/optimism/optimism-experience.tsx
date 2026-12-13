@@ -190,6 +190,12 @@ export function OptimismExperience() {
       dayStartMinutes={optimismMeta.dayStartMinutes}
       dayLengthMinutes={optimismMeta.dayLengthMinutes}
       onFrame={updateGrowth}
+      hudLinks={
+        <>
+          <Link href="/">dinesh.md</Link>
+          <Link href="/manifesto">DINESH.md</Link>
+        </>
+      }
     >
       <Cover />
       {optimismChapters.map((c) => (
