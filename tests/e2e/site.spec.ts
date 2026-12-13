@@ -137,10 +137,12 @@ test.describe("long-form pages", () => {
     expect(box?.height ?? 0).toBeGreaterThan(0);
   });
 
-  test("DINESH.md loads", async ({ page }) => {
+  test("DINESH.md loads in the portfolio chrome", async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto("/manifesto");
     await expect(page.getByRole("heading", { level: 1, name: "DINESH.md" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "chapters" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play the day" })).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

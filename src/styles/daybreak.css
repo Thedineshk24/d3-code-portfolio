@@ -808,7 +808,34 @@
 
 .op-card-glyph {
   width: 30px;
-  color: #f5a524;
+  color: var(--op-sun);
+}
+
+.op-checklist-stop li span {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--op-coral);
+}
+
+.op-term-body {
+  display: grid;
+  gap: 8px;
+  font-family: var(--op-mono);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.op-term-body p {
+  margin: 0;
+  min-height: 1.5em;
+}
+
+.op-caret {
+  display: block;
+  width: 0.55em;
+  height: 1.05em;
+  background: var(--op-sun);
+  justify-self: start;
 }
 
 .op-checklist ul {

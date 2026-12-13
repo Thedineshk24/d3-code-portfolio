@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Site-wide base. Each page brings its own design system:
- * - Daybreak (src/styles/daybreak.css) for / and /optimism
- * - DINESH.md (src/app/manifesto/manifesto.css) for /manifesto
+ * Site-wide base. Every page uses the Daybreak portfolio system
+ * (src/styles/daybreak.css): /, /optimism, and /manifesto.
  */
 
 html {

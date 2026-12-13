@@ -1,4 +1,4 @@
-/* Shared visual pieces of the Daybreak design system (/ and /optimism). */
+/* Shared visual pieces of the Daybreak design system (/, /optimism, /manifesto). */
 
 import Image from "next/image";
 import { type CSSProperties, Fragment, type ReactNode } from "react";

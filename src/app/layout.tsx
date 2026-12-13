@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Figtree, Fraunces, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Figtree, Fraunces, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-/* Daybreak display + UI faces (/ and /optimism). */
+/* Daybreak display + UI faces, shared by every page. */
 const fraunces = Fraunces({
   subsets: ["latin"],
   style: ["normal", "italic"],
@@ -17,18 +17,9 @@ const figtree = Figtree({
   display: "swap",
 });
 
-/* Shared mono, and the serif accent used by /manifesto. */
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains",
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument",
   display: "swap",
 });
 
@@ -47,7 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${figtree.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable}`}
+      className={`${fraunces.variable} ${figtree.variable} ${jetbrainsMono.variable}`}
     >
       <body>{children}</body>
     </html>
